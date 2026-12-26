@@ -24,7 +24,7 @@
   height: 52px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: 20%;
   overflow: hidden;
   color: var(--active);
   background: color-mix(in srgb, var(--accent) 12%, var(--paper));
@@ -38,12 +38,12 @@
   object-fit: cover;
   background: var(--paper);
 }
-.friends[data-tools] :is(.friend-grid, .moments) .friend-avatar img {
-  padding: 8px;
+.friends[data-tools] :is(.friend-grid, .moments) .friend-avatar img:is([src$="/astro.svg"], [src$="/giscus.png"]) {
+  padding: var(--logo-padding, 8px);
   object-fit: contain;
   background: color-mix(in srgb, var(--ink) 5%, var(--paper));
 }
-.friends[data-tools] :is(.friend-grid, .moments) .friend-avatar img[src$="/pagefind.png"] { padding: 2px; background: white; }
+.friends[data-tools] :is(.friend-grid, .moments) .friend-avatar img[src$="/pagefind.png"] { padding: 2px; object-fit: contain; background: white; }
 .friend-text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .friend-text strong { font-size: 18px; line-height: 1.4; }
 .friend-text > span { color: var(--secondary); font-size: 15px; }
@@ -152,8 +152,7 @@ a.friend-link:is(:focus-visible, :hover) :is(strong, .icon) { color: var(--activ
 .moments a:is(:focus-visible, :hover) .moment-title { color: var(--active); text-decoration: underline; text-underline-offset: .2em; }
 .moments .post-source { display: flex; align-items: center; gap: 10px; font-size: 15px; }
 .moments time { color: var(--secondary); font-size: 14px; font-weight: 500; }
-.moments .friend-avatar { flex-basis: 24px; height: 24px; font-size: 12px; }
-.friends[data-tools] .moments .friend-avatar img { padding: 3px; }
+.moments .friend-avatar { --logo-padding: 3px; flex-basis: 24px; height: 24px; font-size: 12px; }
 .moments button .icon { transform: rotate(90deg); }
 .moments button[aria-expanded=true] .icon { transform: rotate(-90deg); }
 

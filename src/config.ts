@@ -128,9 +128,6 @@ export const home: HomeConfig = {
 
 // 项目设置
 export const projects: Project[] = [
-  { title: '个人主页', image: 'assets/meadow.webp', url: '/' },
-  { title: 'Markdown 排版指南', image: 'assets/desk.webp', url: 'markdown-guide.html' },
-  ':github=[用来构建本站的静态网站框架。](https://github.com/withastro/astro)',
-  ':github=[为随笔提供中文全文搜索。](https://github.com/Pagefind/pagefind)',
-  ':github=[用于查看随笔中的大图。](https://github.com/dimsemenov/PhotoSwipe)',
+  // { title: '个人主页', image: 'assets/meadow.webp', url: '/' },
+  ':github=[本站。](https://github.com/saoci/sao.ci)',
 ]

@@ -18,7 +18,5 @@ export const friends: Friend[] = [
 
 // 名单为空时可展示本站使用的工具，添加正式友链后自动隐藏。
 export const siteTools: Friend[] = [
-  { name: 'Astro', url: 'https://astro.build/', avatar: 'assets/friends/astro.svg', description: '搭建这个小站的框架。', category: '技术', rss: 'https://astro.build/rss.xml' },
-  { name: 'Pagefind', url: 'https://pagefind.app/', avatar: 'assets/friends/pagefind.png', description: '帮你找到站内随笔。', category: '技术', rss: 'https://github.com/Pagefind/pagefind/releases.atom' },
-  { name: 'giscus', url: 'https://giscus.app/zh-CN', avatar: 'assets/friends/giscus.png', description: '用 GitHub 留言。', category: '技术' },
+  { name: 'Saoci', url: 'https://sao.ci/', avatar: 'https://avatars.githubusercontent.com/u/140152845?v=4', description: '生活、随笔、技术。', category: '朋友', rss: '' },
 ]
