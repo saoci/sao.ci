@@ -6,10 +6,13 @@ import { footnotes } from './src/i18n/languages/zh_CN'
 import { urls } from './src/config'
 import { paths } from './src/utils/urls'
 
+import cloudflare from '@astrojs/cloudflare';
+
 export default defineConfig({
   site: urls.site,
   output: 'static',
   build: { format: urls.format === 'directory' ? 'directory' : 'file', inlineStylesheets: 'always' },
+
   integrations: [{
     name: 'configured-pages',
     hooks: {
@@ -25,10 +28,13 @@ export default defineConfig({
       },
     },
   }],
+
   // Keep the site's small JS entry points usable when opening dist via file://.
   vite: { build: { assetsInlineLimit: file => file.endsWith('.js') ? true : undefined } },
+
   // Pagefind serves extension-bearing files via a catch-all endpoint, even in directory mode.
   trailingSlash: urls.format === 'directory' ? 'ignore' : 'never',
+
   markdown: {
     processor: satteri({
       hastPlugins: [githubCards(), markdownExtras],
@@ -51,6 +57,8 @@ export default defineConfig({
       }],
     },
   },
+
   server: { host: '127.0.0.1', port: 4321 },
   devToolbar: { enabled: false },
+  adapter: cloudflare(),
 })

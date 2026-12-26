@@ -5,3 +5,6 @@ node_modules/
 .astro/
 .DS_Store
 AGENTS.md
+
+.wrangler/
+worker-configuration.d.ts
