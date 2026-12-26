@@ -1,0 +1,78 @@
+---
+import '@/styles/photoswipe.css'
+---
+<script>
+  import PhotoSwipe from 'photoswipe'
+  import PhotoSwipeLightbox from 'photoswipe/lightbox'
+
+  const article = document.querySelector<HTMLElement>('article.reading')
+  if (article) {
+    const children = [...article.querySelectorAll<HTMLImageElement>(':scope > img, .prose img')]
+      .filter(img => !img.closest('a, button'))
+
+    for (const img of children) {
+      img.tabIndex = 0
+      img.setAttribute('role', 'button')
+      img.setAttribute('aria-label', '查看大图 ' + img.alt)
+      img.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          img.click()
+        }
+      })
+    }
+
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: article, children,
+      // Bundle the core for offline viewing over file://.
+      pswpModule: PhotoSwipe,
+      showHideAnimationType: 'fade',
+      showAnimationDuration: 200,
+      hideAnimationDuration: 160,
+      bgOpacity: 1,
+      wheelToZoom: true,
+      imageClickAction: 'zoom',
+      secondaryZoomLevel: ({ fit }) => fit * 2,
+      closeTitle: '关闭大图',
+      zoomTitle: '缩放图片',
+      arrowPrevTitle: '上一张',
+      arrowNextTitle: '下一张',
+      errorMsg: '图片加载失败',
+    })
+
+    lightbox.addFilter('domItemData', (data, img) => {
+      if (!(img instanceof HTMLImageElement)) return data
+      data.src ||= img.currentSrc || img.src
+      data.width = img.naturalWidth || img.width
+      data.height = img.naturalHeight || img.height
+      data.alt = img.alt
+      data.caption = img.closest('figure')?.querySelector('figcaption')?.textContent?.trim() || img.alt
+      return data
+    })
+
+    lightbox.on('afterInit', () => {
+      const dialog = lightbox.pswp?.element
+      dialog?.setAttribute('aria-label', '查看大图')
+      dialog?.setAttribute('aria-modal', 'true')
+      dialog?.focus({ preventScroll: true })
+    })
+    lightbox.on('keydown', ({ originalEvent: event }) => {
+      // PhotoSwipe handles arrows and Escape. Keep paging keys inside the viewer too.
+      if (['PageDown', 'PageUp', 'Home', 'End'].includes(event.key) ||
+          (event.key === ' ' && !(event.target instanceof HTMLButtonElement))) {
+        event.preventDefault()
+      }
+    })
+    lightbox.on('uiRegister', () => {
+      lightbox.pswp?.ui?.registerElement({
+        name: 'caption',
+        appendTo: 'root',
+        onInit(element, pswp) {
+          element.setAttribute('aria-live', 'polite')
+          pswp.on('change', () => { element.textContent = pswp.currSlide?.data.caption })
+        },
+      })
+    })
+    lightbox.init()
+  }
+</script>

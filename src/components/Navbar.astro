@@ -1,0 +1,31 @@
+---
+import Brand from '@components/misc/Brand.astro'
+import Icon from '@components/misc/Icon.astro'
+import ThemePicker from '@components/control/ThemePicker.astro'
+import { headerTools, navigation } from '@/config'
+import { paths, rootFrom } from '@utils/urls'
+
+interface Props { current: keyof typeof navigation }
+const { current } = Astro.props
+const root = rootFrom(Astro.url)
+const links = Object.entries(navigation).filter(([, item]) => item.visible)
+---
+<header class="site-header">
+  <Brand />
+  {links.length > 0 && (
+    <nav aria-label="主导航">
+      {links.map(([key, { label }]) => (
+        <a href={root + paths.page(key)} aria-current={key === current ? 'page' : undefined}>{label}</a>
+      ))}
+    </nav>
+  )}
+  <div class="site-tools" hidden={!Object.values(headerTools).some(Boolean)}>
+    <button data-search hidden={!headerTools.search} aria-label="搜索随笔" title="搜索随笔 (⌘ / Ctrl + K)" aria-keyshortcuts="Meta+k Control+k">
+      <Icon name="search" />
+    </button>
+    <ThemePicker />
+    <button class="theme" hidden={!headerTools.darkMode} aria-label="切换深色模式" aria-pressed="false">
+      <Icon name="moon" /><Icon name="sun" />
+    </button>
+  </div>
+</header>

@@ -1,0 +1,31 @@
+/* Native page loads keep the header still while the content enters. */
+.page-progress {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-page="leaving"] .page-progress { animation: route-wait 4s ease-out; }
+  [data-page="entering"] .page-progress { animation: route-finish 520ms ease-out; }
+  [data-page="entering"] main { animation: route-enter 250ms ease-out; }
+}
+@keyframes route-wait {
+  0% { transform: scaleX(.03); }
+  6% { transform: scaleX(.17); }
+  92% { transform: scaleX(.25); opacity: 1; }
+  100% { transform: scaleX(.25); opacity: 0; }
+}
+@keyframes route-finish {
+  0% { transform: scaleX(.25); }
+  70% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes route-enter {
+  from { opacity: .42; }
+  to { opacity: 1; }
+}

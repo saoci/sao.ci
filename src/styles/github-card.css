@@ -1,0 +1,49 @@
+.github-card {
+  display: grid;
+  gap: .55em;
+  padding: 1em 1.15em;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--secondary);
+  line-height: 1.55;
+  text-decoration: none;
+  background: color-mix(in srgb, var(--ink) 1.5%, var(--paper));
+}
+.github-card :where(.github-title, .github-meta, .github-meta > span) {
+  display: flex;
+  align-items: center;
+  gap: .4em;
+}
+.github-card svg { flex: none; }
+.github-title > span { min-width: 0; overflow-wrap: anywhere; }
+.github-title { font-size: 1.04em; }
+.github-title strong { color: var(--ink); }
+.github-title svg:first-child { width: 1.2em; height: 1.2em; color: var(--ink); }
+.github-title svg:last-child { margin-left: auto; }
+.github-description { font-size: .91em; }
+.github-card .github-meta {
+  flex-wrap: wrap;
+  gap: .35em 1.1em;
+  font-size: .8em;
+  font-variant-numeric: tabular-nums;
+}
+.github-language[data-language="TypeScript"] { --dot: #3178c6; }
+.github-language[data-language="JavaScript"] { --dot: #f1e05a; }
+.github-language[data-language="Python"] { --dot: #3572a5; }
+.github-language[data-language="Go"] { --dot: #00add8; }
+.github-language[data-language="Rust"] { --dot: #dea584; }
+.github-language::before {
+  content: '';
+  width: .7em;
+  height: .7em;
+  border-radius: 50%;
+  background: var(--dot, var(--accent));
+}
+.github-source { margin-left: auto; font-weight: 600; }
+.github-source:only-child { margin-left: 0; }
+.github-card:is(:hover, :focus-visible) { border-color: var(--accent); }
+.github-card:is(:hover, :focus-visible) :is(strong, .github-title svg:last-child) { color: var(--active); }
+@media (max-width: 380px) {
+  .github-card { padding-inline: .85em; }
+  .github-card .github-meta { column-gap: .7em; }
+}

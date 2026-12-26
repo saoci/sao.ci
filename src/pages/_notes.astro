@@ -1,0 +1,85 @@
+---
+import Layout from '@layouts/Layout.astro'
+import Icon from '@components/misc/Icon.astro'
+import PostList from '@components/PostList.astro'
+import { getPosts } from '@utils/posts'
+import { rootFrom } from '@utils/urls'
+
+const posts = await getPosts()
+const categories = [...new Set(posts.map(p => p.data.category).filter(Boolean))]
+const tags = [...new Set(posts.flatMap(p => p.data.tags))]
+const years = [...new Set(posts.map(p => p.data.date.getUTCFullYear()))]
+const groups = [
+  { label: '置顶', items: posts.filter(p => p.data.pinned) },
+  ...years.map(year => ({ label: String(year), items: posts.filter(p => !p.data.pinned && p.data.date.getUTCFullYear() === year) })),
+].filter(group => group.items.length)
+---
+<Layout current="notes">
+  <section class="inner archive">
+    <div class="section-heading">
+      <h1><span class="marked">全部随笔<Icon name="rays" /></span></h1>
+      <a class="more" data-rss href={rootFrom(Astro.url) + 'feed.xml'}><Icon name="rss" /> 订阅</a>
+    </div>
+    <form class="filters">
+      <select name="category" aria-label="分类">
+        <option value="">全部分类</option>
+        {categories.map(name => <option>{name}</option>)}
+      </select>
+      <select name="tag" aria-label="标签">
+        <option value="">全部标签</option>
+        {tags.map(name => <option>{name}</option>)}
+      </select>
+      <output aria-live="polite">{posts.length} 篇</output>
+      <button type="reset" hidden>清除筛选</button>
+    </form>
+    {groups.map(group => (
+      <section class="archive-year">
+        <h2>{group.label}</h2>
+        <PostList posts={group.items} />
+      </section>
+    ))}
+    <p class="archive-empty" hidden>没有符合条件的文章，试试其他分类或标签。</p>
+  </section>
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.filters')!
+  const fields = [...form.querySelectorAll('select')]
+  function filter() {
+    const [category, tag] = fields.map(field => field.value)
+    let count = 0
+    for (const group of document.querySelectorAll<HTMLElement>('.archive-year')) {
+      const before = count
+      for (const row of group.querySelectorAll('li')) {
+        row.hidden = !!((category && row.dataset.category !== category) || (tag && !JSON.parse(row.dataset.tags!).includes(tag)))
+        if (!row.hidden) count++
+      }
+      group.hidden = count === before
+    }
+    form.querySelector('output')!.value = count + ' 篇'
+    form.querySelector('button')!.hidden = !category && !tag
+    document.querySelector<HTMLElement>('.archive-empty')!.hidden = count > 0
+  }
+  function restore() {
+    const params = new URLSearchParams(location.search)
+    for (const field of fields) field.value = params.get(field.name) ?? ''
+    filter()
+  }
+  function update() {
+    const url = new URL(location.href)
+    for (const field of fields) {
+      if (field.value) url.searchParams.set(field.name, field.value)
+      else url.searchParams.delete(field.name)
+    }
+    if (location.protocol !== 'file:') history.replaceState(null, '', url)
+    filter()
+  }
+  form.addEventListener('change', update)
+  form.addEventListener('reset', event => {
+    event.preventDefault()
+    fields.forEach(field => { field.value = '' })
+    update()
+  })
+  window.addEventListener('popstate', restore)
+  restore()
+</script>

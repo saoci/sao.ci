@@ -1,0 +1,16 @@
+---
+import Layout from '@layouts/Layout.astro'
+import Icon from '@components/misc/Icon.astro'
+import Illustration from '@components/misc/Illustration.astro'
+import { profile } from '@/config'
+import { rootFrom } from '@utils/urls'
+---
+<Layout current="about">
+  <section class="inner reading about">
+    <h1><span class="marked">关于我<Icon name="rays" /></span></h1>
+    <Illustration />
+    <p>你好，我是 {profile.name}。{profile.bio[0]}</p>
+    {profile.about.map(text => <p>{text}</p>)}
+    <a class="more" data-rss href={rootFrom(Astro.url) + 'feed.xml'}><Icon name="rss" /> 订阅随笔</a>
+  </section>
+</Layout>

@@ -1,0 +1,31 @@
+:root {
+  --paper: #fdfbf8;
+  --ink: #161513;
+  --secondary: #655f5a;
+  --line: #e3ded8;
+  --accent: var(--theme-color);
+  --active: color-mix(in srgb, var(--theme-color) 44%, black);
+  --han: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --paper: #1e1d1b;
+  --ink: #fcf9f5;
+  --secondary: #c2bcb4;
+  --line: #403d37;
+  --active: color-mix(in srgb, var(--theme-color) 44%, white);
+  color-scheme: dark;
+}
+
+/* Keep the chosen hue. Links need more contrast than decorative strokes. */
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --accent: oklch(from var(--theme-color) min(l, .76) c h);
+    --active: oklch(from var(--theme-color) min(l, .5) c h);
+  }
+  :root[data-theme="dark"] {
+    --accent: oklch(from var(--theme-color) max(l, .74) c h);
+    --active: oklch(from var(--theme-color) max(l, .8) c h);
+  }
+}

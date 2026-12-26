@@ -1,0 +1,17 @@
+/* Keep a 16px hit area while the visible handle expands from 4px to 8px. */
+.os-scrollbar.os-site {
+  --os-size: 16px;
+  --os-padding-axis: 4px;
+  --os-padding-perpendicular: 4px;
+  --os-handle-interactive-area-offset: 4px;
+  --os-handle-perpendicular-size: 4px;
+  --os-handle-perpendicular-size-hover: 8px;
+  --os-handle-perpendicular-size-active: 8px;
+  --os-handle-border-radius: 999px;
+  --os-handle-bg: color-mix(in srgb, var(--ink) 40%, transparent);
+  --os-handle-bg-hover: color-mix(in srgb, var(--active) 76%, transparent);
+  --os-handle-bg-active: var(--active);
+}
+@media (prefers-reduced-motion: reduce) {
+  .os-site.os-scrollbar, .os-site .os-scrollbar-handle { transition: none; }
+}

@@ -1,0 +1,41 @@
+---
+import Layout from '@layouts/Layout.astro'
+import Icon from '@components/misc/Icon.astro'
+import Illustration from '@components/misc/Illustration.astro'
+import PostList from '@components/PostList.astro'
+import ProjectGrid from '@components/widget/ProjectGrid.astro'
+import { home, navigation, profile, projects } from '@/config'
+import { getPosts, pinnedFirst } from '@utils/posts'
+import { paths } from '@utils/urls'
+
+const { section } = home
+const limit = Math.max(0, home.limit)
+const heading = (section === 'notes' ? '最近' : '精选') + navigation[section].label
+const preview = {
+  notes: section === 'notes' && limit ? pinnedFirst(await getPosts()).slice(0, limit) : [],
+  projects: projects.slice(0, limit),
+}
+---
+<Layout current="index">
+  <section class="hero">
+    <div class="intro">
+      <h1>你好<span class="comma">，</span>我是 <span class="name">{profile.name}</span><span class="period">。</span></h1>
+      <p>{profile.bio.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
+      <div class="shortcuts">
+        <button data-copy={Astro.site?.href} aria-label="复制主页链接" title="复制主页链接"><Icon name="link" /></button>
+        <a href="feed.xml" data-rss aria-label="RSS 订阅" title="RSS 订阅"><Icon name="rss" /></a>
+      </div>
+    </div>
+    <Illustration />
+  </section>
+  {preview[section].length > 0 && (
+    <section class="recent">
+      <div class="section-heading">
+        <h2><span class="marked">{heading}<Icon name="rays" /></span></h2>
+        <a class="more" href={paths.page(section)}>查看全部 <Icon name="arrow" /></a>
+      </div>
+      {section === 'notes' && <PostList posts={preview.notes} thumbnails />}
+      {section === 'projects' && <ProjectGrid items={preview.projects} />}
+    </section>
+  )}
+</Layout>

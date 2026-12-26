@@ -1,0 +1,78 @@
+---
+import Layout from '@layouts/Layout.astro'
+import Comments from '@components/misc/Comments.astro'
+import FriendGrid from '@components/widget/FriendGrid.astro'
+import FriendApplication from '@components/control/FriendApplication.astro'
+import FriendMoments from '@components/widget/FriendMoments.astro'
+import Icon from '@components/misc/Icon.astro'
+import { comments, friendLinks } from '@/config'
+import { friendText } from '@utils/friends'
+import { friendList } from '@utils/friend-list'
+import { issueRepo } from '@utils/friend-form'
+import { guestbookProps } from '@utils/giscus'
+import { rootFrom } from '@utils/urls'
+import '@/styles/friends.css'
+
+const { title, description, random, showApply, site } = friendLinks
+const root = rootFrom(Astro.url)
+const { items, posts, showTools } = friendList(root)
+const repo = issueRepo(friendLinks.issues, process.env.GITHUB_REPOSITORY)
+const book = guestbookProps(comments, friendLinks)
+const intro = showTools
+  ? (showApply ? '这个小站用到了它们，也欢迎你来交换友链。' : '这个小站用到了它们。')
+  : description
+const template = friendText({
+  name: '站点名称', url: 'https://example.com/', avatar: 'https://example.com/avatar.png',
+  description: '一句话介绍', category: friendLinks.categories[0] || '朋友', rss: 'https://example.com/feed.xml',
+})
+---
+<Layout current="friends" pageTitle={title} pageDescription={intro}>
+  <section class="inner friends" data-tools={showTools ? 'true' : undefined}>
+    <div class="section-heading">
+      <h1><span class="marked">{title}<Icon name="rays" /></span></h1>
+      {friendLinks.randomVisit && items.length > 0 && (
+        <button type="button" class="more" data-random-visit><Icon name="shuffle" />随机访问</button>
+      )}
+    </div>
+    <p class="friends-intro">{intro}</p>
+    {items.length > 0 && <FriendGrid items={items} random={random} />}
+    {posts.length > 0 && <FriendMoments posts={posts} />}
+
+    {showApply && (
+      <section class="exchange" aria-labelledby="exchange-title">
+        <div class="section-heading">
+          <h2 id="exchange-title">交换友链</h2>
+          <button type="button" class="apply-button" data-apply aria-haspopup="dialog" aria-controls="friend-application">
+            <Icon name="plus" />申请友链
+          </button>
+        </div>
+        <p class="exchange-hint">
+          {book && <span>也可以在<a href="#comments-title">留言板</a>留下申请。</span>}
+          <button type="button" class="copy-template" data-copy={template} data-copy-label="申请模板">
+            <Icon name="copy" />复制申请模板
+          </button>
+        </p>
+        <FriendApplication repo={repo} guestbook={!!book} />
+        <div class="exchange-details">
+          <dl>
+            <dt>名称</dt><dd>{site.name}</dd>
+            <dt>地址</dt><dd>{site.url}</dd>
+            <dt>头像</dt><dd>{site.avatar}</dd>
+            <dt>简介</dt><dd>{site.description}</dd>
+          </dl>
+          <button type="button" class="copy-site" data-copy={friendText(site)} data-copy-label="本站信息">
+            <Icon name="copy" />复制本站信息
+          </button>
+        </div>
+        <dialog id="copy-details" aria-labelledby="copy-title">
+          <div class="dialog-panel">
+            <button type="button" data-close aria-label="关闭"><Icon name="close" /></button>
+            <h2 id="copy-title">手动复制</h2>
+            <textarea aria-label="待复制内容" rows="6" readonly></textarea>
+          </div>
+        </dialog>
+      </section>
+    )}
+    {book && <Comments {...book} title="留言板" />}
+  </section>
+</Layout>

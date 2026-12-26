@@ -1,0 +1,67 @@
+---
+import Layout from '@layouts/Layout.astro'
+import Viewer from '@components/misc/Viewer.astro'
+import Icon from '@components/misc/Icon.astro'
+import PostDate from '@components/PostDate.astro'
+import { getPosts, description, coverUrl, articleContent, type Post } from '@utils/posts'
+import { paths, rootFrom } from '@utils/urls'
+import { readingStats } from '@utils/text'
+import Comments from '@components/misc/Comments.astro'
+import { comments } from '@/config'
+import { giscusAttributes } from '@utils/giscus'
+import '@/styles/markdown.css'
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  paths.checkPaths(posts)
+  const link = (p?: Post) => p && ({ href: paths.post(p), title: p.data.title })
+  return posts.map((post, i) => ({
+    params: { slug: paths.postRoute(post) },
+    props: { post, older: link(posts[i + 1]), newer: link(posts[i - 1]) },
+  }))
+}
+
+type Neighbor = { href: string; title: string }
+interface Props { post: Post; older?: Neighbor; newer?: Neighbor }
+const { post, older, newer } = Astro.props
+const discussion = giscusAttributes(comments, post)
+const { title, date, updated, category, tags, draft, cover, coverAlt } = post.data
+const image = await coverUrl(cover)
+const root = rootFrom(Astro.url)
+const archive = root + paths.page('notes')
+const { html, headings } = await articleContent(post, root)
+const toc = headings.filter(h => h.slug !== 'footnote-label' && (h.depth === 2 || h.depth === 3))
+const { count, minutes } = readingStats(post.rendered?.html ?? '')
+---
+<Layout current="notes" article={{ path: paths.post(post), title, description: description(post), image, date, updated, tags, draft }}>
+  <article class="inner reading">
+    <a class="more back" href={archive}><Icon name="arrow" /> 全部随笔</a>
+    <h1>{title}</h1>
+    <div class="post-meta">
+      {draft && <strong>草稿</strong>}
+      <PostDate date={date} />
+      {updated && <span>更新于 <PostDate date={updated} /></span>}
+      <span>{count} 字</span><span>约 {minutes} 分钟</span>
+      {category && <a href={`${archive}?category=${encodeURIComponent(category)}`}>{category}</a>}
+    </div>
+    {image && <img src={root + image} alt={coverAlt ?? title} width="1024" height="508" />}
+    {toc.length >= 3 && (
+      <aside class="toc">
+        <details>
+          <summary>文章目录</summary>
+          <div>{toc.map(h => <a class:list={{ nested: h.depth === 3 }} href={`#${h.slug}`}>{h.text}</a>)}</div>
+        </details>
+      </aside>
+    )}
+    <div class="prose" set:html={html} />
+    {tags.length > 0 && <div class="post-tags">
+      {tags.map(tag => <a href={`${archive}?tag=${encodeURIComponent(tag)}`}>#{tag}</a>)}
+    </div>}
+    <div class="neighbors">
+      {older && <a href={root + older.href}><small>上一篇</small>{older.title}</a>}
+      {newer && <a class="newer" href={root + newer.href}><small>下一篇</small>{newer.title}</a>}
+    </div>
+    {discussion && <Comments attributes={discussion} />}
+  </article>
+  {(image || /<img\b/i.test(html)) && <Viewer />}
+</Layout>

@@ -1,0 +1,79 @@
+---
+import Icon from '@components/misc/Icon.astro'
+import { friendLinks } from '@/config'
+import type { visibleFriends } from '@utils/friends'
+
+interface Props {
+  items: ReturnType<typeof visibleFriends>
+  random: boolean
+}
+const { items, random } = Astro.props
+const counts = new Map<string, number>()
+for (const { category } of items) counts.set(category, (counts.get(category) ?? 0) + 1)
+const { healthCheck, showCategory, showAvatar, showDomain } = friendLinks
+---
+{showCategory && (
+  <div class="friend-filters" role="group" aria-label="按分类筛选友链">
+    <button type="button" value="" aria-pressed="true">全部 <span>{items.length}</span></button>
+    {Array.from(counts, ([name, count]) => (
+      <button type="button" value={name} aria-pressed="false">{name} <span>{count}</span></button>
+    ))}
+  </div>
+)}
+<ul class="friend-grid" data-random={random ? 'true' : undefined}>
+  {items.map(friend => (
+    <li data-category={friend.category} data-pinned={friend.pinned ? 'true' : undefined}>
+      <a class="friend-link" href={friend.url} target="_blank" rel="noopener noreferrer">
+        {showAvatar && <span class="friend-avatar" aria-hidden="true">
+          {friend.initial}
+          {friend.avatar && <img src={friend.avatar} alt="" width="52" height="52" loading="lazy" decoding="async" referrerpolicy="no-referrer" />}
+        </span>}
+        <span class="friend-text">
+          <strong>{friend.name}{friend.pinned && <span title="置顶" aria-label="置顶"><Icon name="pin" /></span>}</strong>
+          <span>{friend.description}</span>
+          {(showDomain || (healthCheck.enabled && healthCheck.showStatus && friend.health)) && <small>
+            {healthCheck.enabled && healthCheck.showStatus && friend.health && (
+              <span class="friend-status" data-ok={String(friend.health.ok)} role="img"
+                title={`${friend.health.checked} · ${friend.health.ok ? '可访问' : '暂时无法访问'}`}
+                aria-label={`${friend.health.checked} 检测${friend.health.ok ? '可访问' : '暂时无法访问'}`} />
+            )}
+            {showDomain && friend.domain}
+          </small>}
+        </span>
+        <Icon name="diagonal" />
+      </a>
+    </li>
+  ))}
+</ul>
+<script>
+  const grid = document.querySelector<HTMLUListElement>('.friend-grid')
+  if (grid) {
+    const cards = Array.from(grid.querySelectorAll('li'))
+    if (grid.dataset.random === 'true') {
+      const items = cards.filter(card => !card.dataset.pinned)
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        const item = items[i]
+        items[i] = items[j]
+        items[j] = item
+      }
+      grid.append(...items)
+    }
+
+    const filters = document.querySelectorAll<HTMLButtonElement>('.friend-filters button')
+    for (const filter of filters) {
+      filter.addEventListener('click', () => {
+        for (const button of filters) button.setAttribute('aria-pressed', String(filter === button))
+        for (const card of cards) card.hidden = !!filter.value && filter.value !== card.dataset.category
+      })
+    }
+    document.querySelector('[data-random-visit]')?.addEventListener('click', () => {
+      const pool = cards.filter(card => !card.hidden)
+      pool[Math.floor(Math.random() * pool.length)]?.querySelector('a')?.click()
+    })
+  }
+  for (const image of document.querySelectorAll<HTMLImageElement>('.friend-grid img, .moments img')) {
+    if (image.complete && !image.naturalWidth) image.remove()
+    else image.addEventListener('error', () => image.remove(), { once: true })
+  }
+</script>

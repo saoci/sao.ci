@@ -1,0 +1,81 @@
+---
+import Icon from '@components/misc/Icon.astro'
+import type { Project } from '@/types/config'
+import { renderProjectCard } from '@utils/project-cards'
+import { getPosts } from '@utils/posts'
+import { fromRoot, paths, rootFrom } from '@utils/urls'
+import '@/styles/github-card.css'
+
+interface Props { items: Project[] }
+const { items } = Astro.props
+const root = rootFrom(Astro.url)
+const posts = await getPosts()
+
+const cards = await Promise.all(items.map(async project => {
+  if (typeof project === 'string') return { html: await renderProjectCard(project) }
+  const href = paths.resolveLink(project.url, posts)
+  const url = new URL(href, Astro.site)
+  if (!['https:', 'http:'].includes(url.protocol)) throw new Error(`项目地址无效：${project.url}`)
+  const address = url.href.replace(/^https?:\/\//, '').replace(/\/(?:index\.html)?$/, '')
+  return { title: project.title, url: fromRoot(root, href), image: fromRoot(root, project.image), address }
+}))
+---
+<ul class="project-grid">
+  {cards.map(card => (
+    <li>
+      {'html' in card ? <Fragment set:html={card.html} /> : (
+        <a class="project-link" href={card.url}>
+          <img src={card.image} alt="" width="1024" height="508" />
+          <span>{card.title} <Icon name="diagonal" /></span>
+          <small>{card.address}</small>
+        </a>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 24px;
+    list-style: none;
+    padding: 0;
+    margin-top: 36px;
+  }
+  li { display: grid; container-type: inline-size; min-width: 0; overflow-wrap: anywhere; }
+  .project-link { align-self: start; }
+  .project-link img { aspect-ratio: 2; object-fit: cover; border-radius: 10px; }
+  .project-link span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 12px 0 1px;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .project-link small { font-size: 15px; color: var(--secondary); }
+  .project-link :global(.icon) { color: var(--secondary); }
+  .project-link:is(:hover, :focus-visible) { color: var(--active); }
+  .project-link:is(:hover, :focus-visible) :global(.icon) { color: inherit; }
+  .project-grid :global(.github-card) {
+    min-height: 156px;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    padding: 18px 16px;
+    background: transparent;
+  }
+  .project-grid :global(.github-meta) { align-self: end; column-gap: .8em; }
+  @container (max-width: 300px) {
+    .project-grid :global(.github-card) { padding-inline: 12px; font-size: 15px; }
+    .project-grid :global(.github-meta) { column-gap: .65em; }
+  }
+  @media (max-width: 960px) {
+    .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .project-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 24px; }
+    .project-link span { margin-top: 9px; font-size: 18px; }
+  }
+</style>

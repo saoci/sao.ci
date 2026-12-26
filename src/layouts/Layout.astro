@@ -1,0 +1,93 @@
+---
+import Icon from '@components/misc/Icon.astro'
+import Search from '@components/Search.astro'
+import Navbar from '@components/Navbar.astro'
+import ThemeInit from '@components/misc/ThemeInit.astro'
+import { routeExternalLinks } from '@utils/outbound-html'
+import { navigation, profile, themeColors, urls } from '@/config'
+import { linkPolicy, paths, rootFrom } from '@utils/urls'
+import '@/styles/main.css'
+import '@/styles/blog.css'
+
+interface Props {
+  current: keyof typeof navigation
+  pageTitle?: string
+  pageDescription?: string
+  article?: { path: string; title: string; description?: string; image?: string; date: Date; updated?: Date; tags: string[]; draft: boolean }
+}
+
+const { current, article, pageTitle, pageDescription } = Astro.props
+const title = current === 'index' ? `${profile.name} 的个人主页` : `${article?.title ?? pageTitle ?? navigation[current].label} · ${profile.name}`
+const description = article?.description ?? pageDescription ?? profile.bio.join('')
+const root = rootFrom(Astro.url)
+const content = await Astro.slots.render('default')
+const policy = linkPolicy(Astro.url)
+const body = policy ? routeExternalLinks(content, policy) : content
+const canonical = new URL(article?.path ?? paths.page(current), Astro.site)
+const image = new URL(article?.image ?? 'assets/saoci.webp', Astro.site)
+const feed = new URL('feed.xml', Astro.site)
+const schema = {
+  '@context': 'https://schema.org', '@type': article ? 'BlogPosting' : 'WebPage',
+  headline: article?.title ?? title, url: canonical.href, description, image: image.href,
+  datePublished: article?.date, dateModified: article?.updated ?? article?.date,
+  author: { '@type': 'Person', name: profile.name, url: Astro.site },
+  keywords: article?.tags, inLanguage: 'zh-CN',
+}
+---
+<!doctype html>
+<html lang="zh-CN" data-root={root || './'} data-url-format={urls.format} style={{ '--theme-color': themeColors[0].color }}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:image" content={image.href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {article?.draft && <meta name="robots" content="noindex,nofollow" />}
+    {article && <meta property="article:published_time" content={article.date.toISOString()} />}
+    {article?.updated && <meta property="article:modified_time" content={article.updated.toISOString()} />}
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
+    <link rel="icon" type="image/svg+xml" href={root + 'assets/icon.svg'} />
+    <link rel="alternate" type="application/rss+xml" title={`${profile.name} 的随笔`} href={root + 'feed.xml'} />
+    <link rel="stylesheet" href={root + 'fonts.css'} />
+    <ThemeInit />
+    <script is:inline>
+      // Reserve the full viewport before first paint, only on pointer-driven desktops.
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(forced-colors: active)').matches) {
+        document.documentElement.setAttribute('data-overlayscrollbars-initialize', '')
+      }
+      if (document.referrer.startsWith(location.origin + '/') || location.protocol === 'file:'
+        || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+        document.documentElement.dataset.page = 'entering'
+      }
+    </script>
+    <script>
+      import '@utils/site'
+    </script>
+  </head>
+  <body>
+    <div class="page-progress" aria-hidden="true"></div>
+    <Navbar current={current} />
+    <main set:html={body} />
+    <footer>© {new Date().getFullYear()} {profile.name}</footer>
+    <Search />
+    <dialog id="subscribe" aria-labelledby="subscribe-title">
+      <div class="dialog-panel">
+        <button data-close aria-label="关闭"><Icon name="close" /></button>
+        <h2 id="subscribe-title">订阅随笔</h2>
+        <p>将下面的地址添加到你的 RSS 阅读器。</p>
+        <input aria-label="RSS 订阅地址" readonly value={feed.href} />
+        <div class="dialog-actions">
+          <a href={root + 'feed.xml'} class="more">打开 RSS <Icon name="diagonal" /></a>
+          <button class="copy" data-copy={feed.href}>复制地址</button>
+        </div>
+      </div>
+    </dialog>
+    <div class="toast" role="status"></div>
+  </body>
+</html>

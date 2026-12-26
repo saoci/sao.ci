@@ -1,0 +1,66 @@
+/* Loaded inside the Giscus iframe, after its light or dark base theme. */
+:root, body { background-color: var(--paper); }
+
+main {
+  --surface: color-mix(in srgb, var(--ink) 3%, var(--paper));
+  --tint: color-mix(in srgb, var(--accent) 9%, var(--paper));
+  --hover: color-mix(in srgb, var(--accent) 16%, var(--paper));
+  --color-fg-default: var(--ink);
+  --color-fg-muted: var(--secondary);
+  --color-fg-subtle: var(--secondary);
+  --color-canvas-default: var(--paper);
+  --color-canvas-overlay: var(--paper);
+  --color-canvas-inset: var(--surface);
+  --color-canvas-subtle: var(--surface);
+  --color-border-default: var(--line);
+  --color-border-muted: var(--line);
+  --color-neutral-muted: color-mix(in srgb, var(--ink) 8%, transparent);
+  --color-accent-fg: var(--active);
+  --color-accent-emphasis: var(--active);
+  --color-accent-muted: color-mix(in srgb, var(--accent) 36%, transparent);
+  --color-accent-subtle: var(--tint);
+  --color-btn-text: var(--ink);
+  --color-btn-bg: var(--paper);
+  --color-btn-border: var(--line);
+  --color-btn-hover-bg: var(--tint);
+  --color-btn-hover-border: var(--accent);
+  --color-btn-active-bg: var(--hover);
+  --color-btn-selected-bg: var(--hover);
+  --color-btn-primary-text: var(--paper);
+  --color-btn-primary-bg: var(--active);
+  --color-btn-primary-border: transparent;
+  --color-btn-primary-hover-bg: color-mix(in srgb, var(--active) 86%, var(--ink));
+  --color-btn-primary-selected-bg: var(--color-btn-primary-hover-bg);
+  --color-btn-primary-disabled-text: var(--secondary);
+  --color-btn-primary-disabled-bg: var(--surface);
+  --color-btn-primary-disabled-border: var(--line);
+  --color-action-list-item-default-hover-bg: var(--tint);
+  --color-segmented-control-bg: var(--surface);
+  --color-segmented-control-button-bg: var(--paper);
+  --color-segmented-control-button-selected-border: var(--line);
+  --color-social-reaction-bg-hover: var(--tint);
+  --color-social-reaction-bg-reacted-hover: var(--hover);
+  color: var(--ink);
+  font-family: Nunito, var(--han);
+  -webkit-font-smoothing: antialiased;
+}
+
+main ::selection { color: var(--ink); background: color-mix(in srgb, var(--accent) 28%, var(--paper)); }
+main .gsc-main { gap: 20px; }
+main .gsc-reactions { flex-flow: row wrap; align-items: center; justify-content: flex-start; gap: 8px 12px; }
+main .gsc-reactions-count { color: var(--secondary); font-size: 14px; }
+/* Giscus scopes its layout utilities to #__next. Keep emoji beside the count. */
+#__next .gsc-reactions-count + div { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-start; margin-top: 0; }
+main .gsc-comments { gap: 16px; }
+main .gsc-comment-box:not(.gsc-comment-box-is-reply),
+#__next .gsc-comment > .color-bg-primary { border-radius: 12px; }
+main .gsc-comment-box-tabs { border-radius: 11px 11px 0 0; }
+main .gsc-replies { border-radius: 0 0 11px 11px; }
+main .gsc-comment-box-write { border-radius: 8px; }
+main .gsc-comment-box-buttons .btn, main .gsc-pagination-button { min-height: 36px; border-radius: 8px; }
+main .gsc-comment-box-write:focus-within { box-shadow: 0 0 0 2px var(--color-accent-muted); }
+main .gsc-comment-box-textarea { font: inherit; font-size: 16px; line-height: 1.75; border-radius: 8px 8px 0 0; }
+main .gsc-comment-box-textarea::placeholder { color: var(--secondary); opacity: 1; }
+main .gsc-comment-box-textarea-extras { border-radius: 0 0 8px 8px; }
+main .gsc-comment-content, main .gsc-reply-content { font-size: 15px; line-height: 1.8; }
+main .markdown a { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .22em; }

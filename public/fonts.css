@@ -1,0 +1,14 @@
+@font-face {
+  font-family: Nunito;
+  src: url("assets/fonts/nunito.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Title";
+  src: url("assets/fonts/noto-sans-sc-118.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+4F60, U+597D, U+6211, U+662F;
+}

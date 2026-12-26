@@ -1,0 +1,12 @@
+---
+import Icon from '@components/misc/Icon.astro'
+import ProjectGrid from '@components/widget/ProjectGrid.astro'
+import Layout from '@layouts/Layout.astro'
+import { projects } from '@/config'
+---
+<Layout current="projects">
+  <section class="inner">
+    <h1><span class="marked">项目<Icon name="rays" /></span></h1>
+    <ProjectGrid items={projects} />
+  </section>
+</Layout>

@@ -1,0 +1,11 @@
+@import 'photoswipe/style.css';
+
+.pswp__caption {
+  position: absolute;
+  inset: auto 5% max(20px, env(safe-area-inset-bottom));
+  text-align: center;
+  color: white;
+  font-size: 14px;
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+}

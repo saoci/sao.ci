@@ -1,0 +1,15 @@
+---
+import { paths, rootFrom } from '@utils/urls'
+const root = rootFrom(Astro.url)
+---
+<a class="brand" href={root + paths.page('index')} aria-label="sao.ci 首页">
+  <svg viewBox="0 0 168 58" width="168" height="58" aria-hidden="true">
+    <mask id="wordmark" mask-type="alpha">
+      <image href={root + 'assets/wordmark.png'} width="168" height="58" />
+    </mask>
+    <g mask="url(#wordmark)">
+      <rect width="168" height="58" fill="currentColor" />
+      <circle cx="104" cy="42" r="8" fill="var(--accent)" />
+    </g>
+  </svg>
+</a>

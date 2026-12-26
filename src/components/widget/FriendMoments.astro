@@ -1,0 +1,51 @@
+---
+import Icon from '@components/misc/Icon.astro'
+import { friendLinks } from '@/config'
+import type { latestPosts } from '@utils/friends'
+interface Props { posts: ReturnType<typeof latestPosts> }
+const { posts } = Astro.props
+const limit = Math.max(1, Math.floor(friendLinks.moments.limit))
+---
+<section class="moments" aria-labelledby="moments-title">
+  <div class="section-heading">
+    <h2 id="moments-title">最近更新</h2>
+    {posts.length > limit && <button type="button" class="more" aria-controls="recent-posts" aria-expanded="false">
+      <span>查看更多</span><Icon name="arrow" />
+    </button>}
+  </div>
+  <ul id="recent-posts">
+    {posts.map(({ site, url, title, date }, i) => (
+      <li data-extra={i >= limit ? 'true' : undefined} hidden={i >= limit}>
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          <span class="post-source">
+            {friendLinks.showAvatar && <span class="friend-avatar" aria-hidden="true">
+              {site.initial}
+              {site.avatar && <img loading="lazy" width="24" height="24" alt="" src={site.avatar} referrerpolicy="no-referrer" />}
+            </span>}
+            <strong>{site.name}</strong>
+          </span>
+          <span class="moment-title">{title}</span>
+          <time datetime={date} title={date.slice(0, 10)}>{date.slice(0, 10)}</time>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+<script>
+  const more = document.querySelector<HTMLButtonElement>('.moments button')
+  more?.addEventListener('click', () => {
+    const expand = more.getAttribute('aria-expanded') !== 'true'
+    more.setAttribute('aria-expanded', String(expand))
+    more.querySelector('span')!.textContent = expand ? '收起' : '查看更多'
+    for (const item of document.querySelectorAll<HTMLElement>('.moments [data-extra]')) item.hidden = !expand
+  })
+  const relative = new Intl.RelativeTimeFormat('zh-CN', { numeric: 'auto' })
+  for (const time of document.querySelectorAll<HTMLTimeElement>('.moments time')) {
+    const minutes = Math.floor((Date.now() - Date.parse(time.dateTime)) / 60000)
+    if (minutes >= 0 && minutes < 7 * 1440) {
+      time.textContent = minutes < 60 ? relative.format(-minutes, 'minute')
+        : minutes < 1440 ? relative.format(-Math.floor(minutes / 60), 'hour')
+        : relative.format(-Math.floor(minutes / 1440), 'day')
+    }
+  }
+</script>

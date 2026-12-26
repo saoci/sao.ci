@@ -1,0 +1,141 @@
+---
+import { headerTools, themeColors } from '@/config'
+import Icon from '@components/misc/Icon.astro'
+---
+<details class="theme-picker" hidden={!headerTools.palette}>
+  <summary class="palette-toggle" aria-label="设置主题色" title="设置主题色">
+    <Icon name="palette" />
+  </summary>
+  <div class="palette-panel" role="group" aria-label="主题色">
+    <div class="palette-heading">
+      <strong>主题色</strong>
+      <button type="button" data-reset>恢复默认</button>
+    </div>
+    <div class="swatches">
+      {themeColors.map(({ name, color }) => (
+        <button type="button" value={color} aria-label={name} title={name}
+          style={{ '--swatch': color }} aria-pressed="false">
+          <Icon name="check" />
+        </button>
+      ))}
+    </div>
+    <div class="custom">
+      <label for="theme-color">自定义</label>
+      <input id="theme-color" type="color" value={themeColors[0].color} />
+      <input class="hex" aria-label="十六进制颜色值" type="text" maxlength="7"
+        autocomplete="off" spellcheck="false" placeholder="#RRGGBB" />
+    </div>
+  </div>
+</details>
+
+<script>
+  const picker = document.querySelector<HTMLDetailsElement>('.theme-picker')!
+  const toggle = picker.querySelector('summary')!
+  const swatches = picker.querySelectorAll<HTMLButtonElement>('.swatches button')
+  const custom = picker.querySelector<HTMLInputElement>('input[type=color]')!
+  const hex = picker.querySelector<HTMLInputElement>('.hex')!
+  const root = document.documentElement
+  const defaultColor = custom.defaultValue.toLowerCase()
+
+  function displayColor(value: string) {
+    const color = /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : defaultColor
+    root.style.setProperty('--theme-color', color)
+    custom.value = color
+    if (document.activeElement !== hex) hex.value = color.toUpperCase()
+    for (const button of swatches) {
+      button.setAttribute('aria-pressed', String(button.value.toLowerCase() === color))
+    }
+  }
+
+  function choose(color: string) {
+    displayColor(color)
+    try {
+      if (custom.value === defaultColor) localStorage.removeItem('themeColor')
+      else localStorage.setItem('themeColor', custom.value)
+    } catch {}
+  }
+
+  displayColor(root.style.getPropertyValue('--theme-color').trim())
+  for (const button of swatches) button.onclick = () => choose(button.value)
+  picker.querySelector('button[data-reset]')!.addEventListener('click', () => choose(defaultColor))
+  custom.addEventListener('input', () => choose(custom.value))
+  hex.addEventListener('focus', () => hex.select())
+  hex.addEventListener('input', () => {
+    if (/^#?[0-9a-f]{6}$/i.test(hex.value)) choose('#' + hex.value.slice(-6))
+  })
+  hex.addEventListener('blur', () => { hex.value = custom.value.toUpperCase() })
+  hex.addEventListener('keydown', event => {
+    if (event.key === 'Enter') hex.blur()
+  })
+
+  function closeOutside(event: Event) {
+    if (picker.open && !picker.contains(event.target as Node)) picker.open = false
+  }
+  document.addEventListener('click', closeOutside)
+  document.addEventListener('focusin', closeOutside)
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && picker.open) {
+      picker.open = false
+      toggle.focus()
+    }
+  })
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return
+    picker.open = false
+    try { displayColor(localStorage.getItem('themeColor') ?? defaultColor) } catch {}
+  })
+  window.addEventListener('storage', event => {
+    if (event.key === 'themeColor' || !event.key) displayColor(event.newValue ?? defaultColor)
+  })
+</script>
+
+<style>
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary, summary:hover { color: var(--active); }
+  .palette-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 5;
+    width: min(296px, 100%);
+    padding: 16px 20px 19px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: 0 10px 32px rgb(28 21 13 / 12%);
+  }
+  .palette-heading, .custom, .swatches {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .palette-heading button { color: var(--secondary); font-size: 14px; padding-block: 5px; }
+  .palette-heading button:hover { color: var(--active); }
+  .swatches { margin: 10px -6px 16px; }
+  .swatches button { display: grid; place-items: center; width: 42px; height: 42px; }
+  .swatches button::before, .swatches :global(svg) { grid-area: 1 / 1; }
+  .swatches button::before {
+    content: "";
+    width: 26px;
+    height: 26px;
+    background: var(--swatch);
+    border-radius: 50%;
+    outline-offset: 3px;
+  }
+  .swatches button:hover::before { outline: 1px solid var(--swatch); }
+  .swatches button[aria-pressed=true]::before { outline: 2px solid var(--active); }
+  .swatches :global(svg) { color: white; font-size: 17px; visibility: hidden; }
+  .swatches [aria-pressed=true] :global(svg) { visibility: visible; }
+  .custom { border-top: 1px solid var(--line); padding-top: 16px; gap: 10px; }
+  label { font-size: 15px; margin-right: auto; cursor: pointer; }
+  input { color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; height: 36px; }
+  input[type=color] { width: 36px; padding: 4px; cursor: pointer; }
+  input::-webkit-color-swatch-wrapper { padding: 0; }
+  input::-webkit-color-swatch { border: 0; border-radius: 4px; }
+  input::-moz-color-swatch { border: 0; border-radius: 4px; }
+  .hex { width: 100px; font: 16px ui-monospace, monospace; text-align: center; }
+  @media (max-width: 430px) {
+    .palette-panel { width: 100%; }
+  }
+</style>

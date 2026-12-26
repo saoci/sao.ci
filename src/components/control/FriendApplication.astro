@@ -1,0 +1,136 @@
+---
+import { friendLinks } from '@/config'
+import Icon from '@components/misc/Icon.astro'
+
+interface Props { repo: string; guestbook: boolean }
+const { repo, guestbook } = Astro.props
+const categories = friendLinks.categories.length ? friendLinks.categories : ['朋友']
+---
+<dialog id="friend-application" aria-labelledby="application-title" data-repo={repo}>
+  <div class="dialog-panel">
+    <button type="button" data-close aria-label="关闭"><Icon name="close" /></button>
+    <h2 id="application-title">申请友链</h2>
+    <p class="form-intro">填写站点信息后，可以复制申请内容。{repo && '也可在 GitHub 确认并提交 Issue。'}</p>
+    <form>
+      <label><span>站点名称 <b aria-hidden="true">*</b></span><input name="name" required maxlength="40" placeholder="我的小站" /></label>
+      <label><span>网站地址 <b aria-hidden="true">*</b></span><input type="url" name="url" required maxlength="300" placeholder="https://example.com/" /></label>
+      <label>头像地址<input type="url" name="avatar" maxlength="400" placeholder="选填，留空显示首字" /></label>
+      <label><span>一句话介绍 <b aria-hidden="true">*</b></span><input name="description" required maxlength="120" placeholder="分享你喜欢的事" /></label>
+      <label>分类<select name="category">{categories.map(category => <option>{category}</option>)}</select></label>
+      <label>RSS 地址<input type="url" name="rss" maxlength="400" placeholder="选填，支持 RSS 和 Atom" /></label>
+
+      <h3>预览</h3>
+      <div class="friend-link application-preview">
+        {friendLinks.showAvatar && <span class="friend-avatar" aria-hidden="true">
+          <span data-initial>我</span><img hidden alt="" width="52" height="52" referrerpolicy="no-referrer" />
+        </span>}
+        <span class="friend-text">
+          <strong>我的小站</strong>
+          <span data-description>分享你喜欢的事</span>
+          {friendLinks.showDomain && <small>example.com</small>}
+        </span>
+        <Icon name="diagonal" />
+      </div>
+      <p class="application-message" role="status" aria-live="polite"></p>
+      <textarea hidden readonly aria-label="手动复制申请内容" rows="6"></textarea>
+      <div class="application-actions">
+        <button type="submit" value="copy"><Icon name="copy" />复制申请内容</button>
+        {guestbook && <button type="submit" value="guestbook">复制并前往留言</button>}
+        {repo && <button type="submit" value="issue">GitHub Issue<Icon name="diagonal" /></button>}
+        {repo && <a hidden data-issue href={`https://github.com/${repo}/issues/new`} target="_blank" rel="noopener noreferrer"></a>}
+      </div>
+    </form>
+  </div>
+</dialog>
+<script>
+  import { friendText, issueUrl, publicUrl, validateApplication } from '@utils/friend-form'
+
+  const dialog = document.querySelector<HTMLDialogElement>('#friend-application')!
+  const form = dialog.querySelector('form')!
+  const status = dialog.querySelector<HTMLElement>('.application-message')!
+  const manual = form.querySelector('textarea')!
+  const preview = form.querySelector<HTMLElement>('.application-preview')!
+  const avatar = preview.querySelector('img')
+  const initial = preview.querySelector<HTMLElement>('[data-initial]')
+  const domain = preview.querySelector('small')
+  const guest = form.querySelector<HTMLButtonElement>('[value=guestbook]')
+  if (guest && location.protocol === 'file:') guest.hidden = true
+  const categories = Array.from(form.querySelectorAll('option'), option => option.value)
+  const values = () => Object.fromEntries(new FormData(form)) as Record<string, string>
+
+  document.querySelector('[data-apply]')?.addEventListener('click', () => {
+    dialog.showModal()
+    form.querySelector('input')?.focus()
+  })
+
+  let timer: number
+  let lastAvatar = ''
+  form.addEventListener('input', () => {
+    const data = values()
+    const name = data.name.trim() || '我的小站'
+    preview.querySelector('strong')!.textContent = name
+    preview.querySelector('[data-description]')!.textContent = data.description.trim() || '分享你喜欢的事'
+    if (domain) domain.textContent = publicUrl(data.url)?.hostname || (data.url ? '' : 'example.com')
+    status.textContent = ''
+    manual.hidden = true
+    if (guest) guest.textContent = '复制并前往留言'
+    if (initial) initial.textContent = Array.from(name)[0].toUpperCase()
+    if (!avatar || data.avatar === lastAvatar) return
+    lastAvatar = data.avatar
+    window.clearTimeout(timer)
+    avatar.hidden = true
+    avatar.removeAttribute('src')
+    const image = publicUrl(data.avatar)
+    if (!image) return
+    timer = window.setTimeout(() => {
+      avatar.onload = () => { avatar.hidden = false }
+      avatar.onerror = () => { avatar.hidden = true }
+      avatar.src = image.href
+    }, 350)
+  })
+
+  function goToBook() {
+    dialog.close()
+    const title = document.querySelector<HTMLElement>('#comments-title')
+    if (title) {
+      title.tabIndex = -1
+      title.focus({ preventScroll: true })
+      title.scrollIntoView()
+    }
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault()
+    const action = (event.submitter as HTMLButtonElement | null)?.value || 'copy'
+    let entry
+    try {
+      entry = validateApplication(values(), categories)
+    } catch (error) {
+      status.textContent = (error as Error).message
+      return
+    }
+    if (action === 'issue' && dialog.dataset.repo) {
+      // The anchor already follows the site's new-tab, trusted-domain and offline rules.
+      const link = dialog.querySelector<HTMLAnchorElement>('[data-issue]')!
+      const issue = issueUrl(dialog.dataset.repo, entry)
+      if (link.hash.startsWith('#url=')) link.hash = new URLSearchParams({ url: issue }).toString()
+      else link.href = issue
+      link.click()
+      return
+    }
+    const text = friendText(entry)
+    if (!manual.hidden && action === 'guestbook') return goToBook()
+    try {
+      await navigator.clipboard.writeText(action === 'guestbook' ? '```yaml\n' + text + '\n```' : text)
+      manual.hidden = true
+      status.textContent = '申请内容已复制'
+      if (action === 'guestbook') goToBook()
+    } catch {
+      status.textContent = '请手动复制下方内容。'
+      manual.hidden = false
+      manual.value = text
+      manual.focus()
+      manual.select()
+      if (guest) guest.textContent = '前往留言'
+    }
+  })
+</script>

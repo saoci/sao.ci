@@ -1,0 +1,156 @@
+---
+import Icon from '@components/misc/Icon.astro'
+import { description, getPosts } from '@utils/posts'
+import { paths, rootFrom } from '@utils/urls'
+
+// Render the first frame with the page, without waiting for the search index.
+const recent = (await getPosts()).slice(0, 5)
+const root = rootFrom(Astro.url)
+---
+<dialog id="search" aria-label="搜索随笔">
+  <div class="dialog-panel">
+    <div class="search-bar">
+      <Icon name="search" />
+      <input type="search" placeholder="搜索标题、正文、分类或标签" autocomplete="off" aria-label="搜索随笔" autofocus />
+      <button data-close aria-label="关闭搜索"><Icon name="close" /></button>
+    </div>
+    <div class="search-results">
+      <p role="status">最近随笔</p>
+      <ul>
+        {recent.map(post => (
+          <li>
+            <a href={root + paths.post(post)}>
+              {post.data.draft && '草稿 · '}{post.data.title}
+              <small>{description(post).slice(0, 90)}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <button class="search-more" hidden>显示更多</button>
+    </div>
+  </div>
+</dialog>
+<script>
+  import { searchPosts } from '@utils/search'
+
+  const search = document.querySelector<HTMLDialogElement>('#search')!
+  const input = search.querySelector('input')!
+  const scroller = search.querySelector<HTMLElement>('.search-results')!
+  const list = search.querySelector('ul')!
+  const recentItems = [...list.children]
+  const status = search.querySelector('p')!
+  const more = search.querySelector<HTMLButtonElement>('.search-more')!
+  let revision = 0
+  let timer: number
+  let nextPage: Awaited<ReturnType<typeof searchPosts>>
+  let openFirst = false
+
+  async function results(query: string, version: number, append = false) {
+    try {
+      if (!append) {
+        const next = await searchPosts(query)
+        if (version !== revision) return
+        nextPage = next
+      }
+      const { hits, hasMore } = await nextPage()
+      if (version !== revision) return
+      if (!append) list.replaceChildren()
+      for (const { url, meta, excerpt } of hits) {
+        const a = document.createElement('a')
+        a.href = url
+        a.textContent = meta.title
+        const preview = document.createElement('small')
+        // Pagefind escapes excerpts before inserting its <mark> highlights.
+        if (excerpt) preview.innerHTML = excerpt
+        else preview.textContent = meta.preview
+        a.append(preview)
+        const item = document.createElement('li')
+        item.append(a)
+        list.append(item)
+      }
+      const count = list.childElementCount
+      status.textContent = !count ? '没有找到相关随笔，试试其他关键词。'
+        : (hasMore ? '已显示 ' : '找到 ') + count + ' 篇随笔'
+      more.hidden = !hasMore
+      if (openFirst) list.querySelector('a')?.click()
+    } catch {
+      if (version !== revision) return
+      if (!append) list.replaceChildren()
+      status.textContent = '未能读取搜索索引，请刷新页面重试。'
+    } finally {
+      if (version === revision) {
+        list.inert = false
+        more.disabled = false
+      }
+    }
+  }
+
+  more.addEventListener('click', () => {
+    more.disabled = true
+    results(input.value.trim(), revision, true)
+  })
+
+  function update() {
+    const query = input.value.trim()
+    const version = ++revision
+    clearTimeout(timer)
+    openFirst = false
+    more.hidden = true
+    scroller.scrollTop = 0
+    list.inert = !!query
+    if (!query) {
+      status.textContent = '最近随笔'
+      list.replaceChildren(...recentItems)
+      return
+    }
+    timer = window.setTimeout(() => {
+      status.textContent = '正在搜索…'
+      results(query, version)
+    }, 100)
+  }
+
+  function open() {
+    if (document.querySelector('dialog[open], .pswp--open')) return
+    input.value = ''
+    search.showModal()
+    update()
+  }
+
+  document.querySelector('[data-search]')!.addEventListener('click', open)
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault()
+      if (search.open) search.close()
+      else open()
+    }
+  })
+  input.addEventListener('input', event => {
+    if (!(event instanceof InputEvent && event.isComposing)) update()
+  })
+  input.addEventListener('compositionend', update)
+  search.addEventListener('close', () => {
+    if (search.open) return
+    ++revision
+    clearTimeout(timer)
+  })
+  list.addEventListener('click', () => search.close())
+  search.addEventListener('keydown', e => {
+    if (e.isComposing) return
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      search.close()
+      return
+    }
+    if (list.inert) {
+      if (e.key === 'Enter' && e.target === input) openFirst = true
+      return
+    }
+    const links = [...list.querySelectorAll('a')]
+    if (e.key === 'Enter' && e.target === input) links[0]?.click()
+    if (!['ArrowUp','ArrowDown'].includes(e.key)) return
+    e.preventDefault()
+    const index = links.indexOf(document.activeElement as HTMLAnchorElement)
+    if (e.key === 'ArrowDown') (links[index + 1] ?? input).focus()
+    else (index === -1 ? links.at(-1) : links[index - 1] ?? input)?.focus()
+  })
+</script>

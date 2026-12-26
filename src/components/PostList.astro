@@ -1,0 +1,29 @@
+---
+import { postThumbnail, type Post } from '@utils/posts'
+import { fromRoot, paths, rootFrom } from '@utils/urls'
+import PostDate from '@components/PostDate.astro'
+import Icon from '@components/misc/Icon.astro'
+
+interface Props {
+  posts: Post[]
+  thumbnails?: boolean
+}
+const { posts, thumbnails = false } = Astro.props
+const root = rootFrom(Astro.url)
+
+const thumbs = thumbnails ? await Promise.all(posts.map(postThumbnail)) : []
+---
+<ul class="notes">
+  {posts.map((post, i) => {
+    const { data } = post
+    const thumb = thumbs[i]
+    return <li data-category={data.category} data-tags={JSON.stringify(data.tags)}>
+      <a href={root + paths.post(post)}>
+        {thumb && <img src={fromRoot(root, thumb.src)} class:list={{ 'body-image': thumb.fromBody }} width="280" height="139" alt="" />}
+        <span>{data.draft && <small>草稿</small>}{data.pinned && <small>置顶</small>}{data.title}</span>
+        <PostDate date={data.date} />
+        <Icon name="diagonal" />
+      </a>
+    </li>
+  })}
+</ul>

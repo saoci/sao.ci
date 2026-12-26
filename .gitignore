@@ -1,0 +1,7 @@
+dist/
+output/
+node_modules/
+.pnpm-store/
+.astro/
+.DS_Store
+AGENTS.md

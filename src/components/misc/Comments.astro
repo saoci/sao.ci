@@ -1,0 +1,114 @@
+---
+import { comments } from '@/config'
+import type { giscusAttributes } from '@utils/giscus'
+import Icon from '@components/misc/Icon.astro'
+
+interface Props {
+  attributes: NonNullable<ReturnType<typeof giscusAttributes>>
+  title?: string
+  loading?: typeof comments.loading
+}
+const { attributes, title = '评论', loading = comments.loading } = Astro.props
+---
+<section class="comments" aria-labelledby="comments-title" data-loading={loading}
+  data-blog-theme={comments.followBlogTheme ? 'true' : 'false'}
+  data-light={comments.lightTheme} data-dark={comments.darkTheme}>
+  <div class="section-heading">
+    <h2 id="comments-title"><span class="marked">{title}<Icon name="rays" /></span></h2>
+    <button type="button" class="more" aria-controls="comments" aria-live="polite">加载 GitHub 评论</button>
+  </div>
+  <div class="giscus" id="comments" {...attributes}></div>
+</section>
+
+<script>
+  import { blogThemeUrl } from '@utils/giscus-theme'
+  import themeCss from '@/styles/giscus.css?raw'
+
+  const origin = 'https://giscus.app'
+  const panel = document.querySelector<HTMLElement>('section.comments')
+  if (panel) {
+    if (location.protocol === 'file:') panel.hidden = true
+    else initComments(panel)
+  }
+
+  function initComments(panel: HTMLElement) {
+    const button = panel.querySelector('button')!
+    const host = panel.querySelector<HTMLElement>('.giscus')!
+    const root = document.documentElement
+    const followBlog = panel.dataset.blogTheme === 'true'
+    const mode = () => root.dataset.theme === 'dark' ? 'dark' : 'light'
+    const initialTheme = () => followBlog ? mode() : panel.dataset[mode()] || mode()
+
+    function watchTheme(frame: HTMLIFrameElement) {
+      let lastTheme = ''
+      function sync(force = false) {
+        const theme = followBlog ? blogThemeUrl(mode(), getComputedStyle(root), themeCss) : initialTheme()
+        if (!force && lastTheme === theme) return
+        lastTheme = theme
+        frame.contentWindow?.postMessage({ giscus: { setConfig: { theme } } }, origin)
+      }
+
+      // Giscus can finish hydration after the frame's load event. Its first size
+      // message confirms that the widget is listening for configuration changes.
+      function ready(event: MessageEvent) {
+        if (event.origin !== origin || event.source !== frame.contentWindow || !event.data?.giscus?.resizeHeight) return
+        window.removeEventListener('message', ready)
+        sync(true)
+      }
+      window.addEventListener('message', ready)
+      frame.addEventListener('load', () => sync(true))
+
+      // The color picker writes --theme-color on <html> during a drag.
+      let timer: number | undefined
+      new MutationObserver(() => {
+        // Keep updating during a continuous drag, using the latest color in each interval.
+        if (timer !== undefined) return
+        timer = window.setTimeout(() => {
+          timer = undefined
+          sync()
+        }, 60)
+      }).observe(root, { attributeFilter: followBlog ? ['data-theme', 'style'] : ['data-theme'] })
+    }
+
+    function load() {
+      if (button.disabled) return
+      button.disabled = true
+      button.textContent = '正在加载评论…'
+      const script = document.createElement('script')
+      script.src = origin + '/client.js'
+      script.async = true
+      script.crossOrigin = 'anonymous'
+      // Keep the iframe URL short. Send the custom stylesheet once the widget is ready.
+      Object.assign(script.dataset, host.dataset, { theme: initialTheme() })
+
+      function retry() {
+        script.remove()
+        button.disabled = false
+        button.textContent = '加载失败，点击重试'
+      }
+      script.onerror = retry
+      script.onload = () => {
+        const frame = host.querySelector('iframe')
+        if (!frame) return retry()
+        button.hidden = true
+        frame.title = 'GitHub 评论'
+        watchTheme(frame)
+      }
+      panel.append(script)
+    }
+
+    // Let the official client consume the sign-in callback even in click-to-load mode.
+    button.addEventListener('click', load)
+    if (new URLSearchParams(location.search).has('giscus') || panel.dataset.loading === 'eager') {
+      load()
+    } else if (panel.dataset.loading === 'lazy' && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          observer.disconnect()
+          load()
+        }
+      }, { rootMargin: '250px' })
+      observer.observe(panel)
+    }
+  }
+</script>

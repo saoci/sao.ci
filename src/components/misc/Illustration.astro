@@ -1,0 +1,8 @@
+---
+import { profile } from '@/config'
+import { rootFrom } from '@utils/urls'
+---
+<div class="illustration">
+  <img class="ink" src={rootFrom(Astro.url) + 'assets/saoci.webp'} width="1774" height="887"
+    alt={`戴着耳机的 ${profile.name} 在电脑前，身旁的橘猫睡着了`} />
+</div>

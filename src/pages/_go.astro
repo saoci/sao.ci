@@ -1,0 +1,151 @@
+---
+import { getImage } from 'astro:assets'
+import Brand from '@components/misc/Brand.astro'
+import Icon from '@components/misc/Icon.astro'
+import ThemeInit from '@components/misc/ThemeInit.astro'
+import traveler from '@/assets/images/traveler.png'
+import { externalLinks, profile, themeColors, urls } from '@/config'
+import { knownLinks } from '@utils/known-links'
+import { rootFrom } from '@utils/urls'
+import '@/styles/variables.css'
+import '@/styles/base.css'
+
+const root = rootFrom(Astro.url)
+const { showCopy, showIllustration, autoRedirect, countdown, newTab } = externalLinks
+const cat = showIllustration && await getImage({ src: traveler, width: 720, format: 'webp', quality: 90 })
+const allowed = autoRedirect ? await knownLinks() : undefined
+---
+<!doctype html>
+<html lang="zh-CN" data-url-format={urls.format} style={{ '--theme-color': themeColors[0].color }}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>外部链接确认 · {profile.name}</title>
+    <link rel="icon" type="image/svg+xml" href={root + 'assets/icon.svg'} />
+    <link rel="stylesheet" href={root + 'fonts.css'} />
+    <ThemeInit />
+  </head>
+  <body>
+    <header><Brand /></header>
+    <main data-site={urls.site} data-new-tab={String(newTab)}
+      data-allowed={JSON.stringify(allowed)} data-countdown={countdown}>
+      {cat && <img src={root + cat.src.replace(/^\//, '')} width="720" height="480" alt="" />}
+      <h1>即将离开本站，前往外部网站</h1>
+      <noscript>请启用 JavaScript 查看目标网址，或点击站标返回首页。</noscript>
+      <div class="destination" hidden>
+        <Icon name="globe" />
+        <div class="address" dir="ltr">
+          <strong></strong>
+          <p></p>
+        </div>
+        {showCopy && <button id="copy" aria-label="复制完整网址" title="复制完整网址">
+          <Icon name="copy" /><Icon name="check" />
+        </button>}
+      </div>
+      <p class="notice" hidden><Icon name="shield" />请注意保护个人信息和财产安全</p>
+      <div class="actions" hidden>
+        <button id="cancel">取消</button>
+        <button id="continue">继续访问 <Icon name="diagonal" /></button>
+      </div>
+      <div class="timer" hidden>
+        <progress aria-label="跳转倒计时"></progress>
+        <span></span>
+        <button id="pause">暂停</button>
+      </div>
+      <div class="error" hidden>
+        <p>请检查原链接，或返回首页继续浏览。</p>
+        <a href={root + './'}>返回首页</a>
+      </div>
+      <span role="status"></span>
+    </main>
+    <footer>© {new Date().getFullYear()} {profile.name}</footer>
+    <script>
+      import '@utils/redirect'
+    </script>
+  </body>
+</html>
+
+<style>
+  body {
+    --border: color-mix(in srgb, var(--line) 70%, var(--secondary));
+    width: min(680px, 90%);
+    text-align: center;
+  }
+  [hidden] { display: none !important; }
+  header { padding: clamp(22px, 4.6svh, 54px) 0 16px; }
+  header :global(.brand) { display: block; width: 122px; margin: auto; }
+  header :global(svg) { display: block; width: 100%; height: auto; }
+  main { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-block: 16px; }
+  img { width: min(53%, 38svh); margin-bottom: clamp(16px, 3.5svh, 36px); }
+  :global([data-theme="dark"]) img { filter: drop-shadow(0 0 1px #fff9); }
+  h1 { font-size: clamp(20px, 5.6vw, 41px); font-weight: 800; line-height: 1.4; text-wrap: balance; }
+  .destination, .notice, .actions, .timer, button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .destination {
+    width: 100%;
+    gap: 22px;
+    margin-top: clamp(22px, 4svh, 36px);
+    padding: 17px 20px 17px 28px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .destination :global(.icon-globe) { font-size: 40px; stroke-width: 1.7; }
+  .address { flex: 1; min-width: 0; overflow-wrap: anywhere; text-align: left; }
+  strong { display: block; font-size: 26px; font-weight: 800; line-height: 1.3; }
+  p, .timer, footer { color: var(--secondary); }
+  .address p { font-size: 20px; max-height: 8em; overflow-y: auto; user-select: all; }
+  #copy { width: 44px; height: 44px; font-size: 31px; flex: none; }
+  #copy:not(.copied) :global(.icon-check), #copy.copied :global(.icon-copy) { display: none; }
+  #copy.copied, #copy:hover { color: var(--active); }
+  .notice { gap: 10px; font-size: 20px; margin-top: clamp(20px, 3.4svh, 32px); }
+  .notice :global(.icon) { font-size: 1.3em; }
+  .actions { width: min(100%, 488px); gap: 16px; margin-top: clamp(22px, 4.3svh, 38px); }
+  .actions button, .error a {
+    height: 62px;
+    border-radius: 13px;
+    font-size: 23px;
+    font-weight: 700;
+    gap: 8px;
+  }
+  #cancel { flex: 3; border: 1px solid var(--border); }
+  #cancel:hover { background: var(--line); }
+  #continue, .error a {
+    flex: 5;
+    color: #161513;
+    background: color-mix(in srgb, var(--accent) 88%, white);
+  }
+  #continue:hover, .error a:hover { background: color-mix(in srgb, var(--accent) 72%, white); }
+  #continue :global(.icon) { font-size: 1.18em; stroke-width: 2.5; }
+  .error p, .timer { margin-top: 18px; }
+  .error a { display: inline-grid; place-items: center; margin-top: 26px; padding-inline: 36px; }
+  .timer { gap: 10px; font-size: 15px; }
+  .timer button { color: var(--active); text-decoration: underline; text-underline-offset: 4px; padding: 8px; }
+  progress { width: 82px; height: 6px; accent-color: var(--accent); }
+  [role=status] { height: 0; position: relative; top: 8px; color: var(--active); font-size: 14px; }
+  footer { padding: 22px 0 clamp(22px, 5svh, 50px); }
+  @media (max-width: 600px) {
+    header :global(.brand) { width: 94px; }
+    img { width: min(62%, 30svh); }
+    h1 { font-size: clamp(18px, 6vw, 28px); }
+    .destination { gap: 12px; padding: 13px 4px 13px 14px; }
+    #copy { font-size: 24px; }
+    .destination :global(.icon-globe) { font-size: 24px; }
+    strong { font-size: 19px; }
+    .address p, .notice, footer { font-size: 14px; }
+    .actions { margin-top: 24px; }
+    .actions button, .error a { font-size: 17px; height: 48px; }
+  }
+  @media (max-height: 780px) {
+    header { padding: 20px 0 6px; }
+    main { padding-block: 10px; }
+    img { width: min(54%, 32svh); margin-bottom: 14px; }
+    h1 { font-size: clamp(18px, 6vw, 34px); }
+    .destination, .notice, .actions { margin-top: 20px; }
+    footer { padding: 18px 0; }
+  }
+</style>
