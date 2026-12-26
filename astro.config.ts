@@ -6,7 +6,6 @@ import { footnotes } from './src/i18n/languages/zh_CN'
 import { urls } from './src/config'
 import { paths } from './src/utils/urls'
 
-import cloudflare from '@astrojs/cloudflare';
 
 export default defineConfig({
   site: urls.site,
@@ -60,5 +59,4 @@ export default defineConfig({
 
   server: { host: '127.0.0.1', port: 4321 },
   devToolbar: { enabled: false },
-  adapter: cloudflare(),
 })

@@ -21,8 +21,7 @@
   },
   "include": [
     "src/**/*",
-    "astro.config.ts",
-    "./.cloudflare/types/index.d.ts"
+    "astro.config.ts"
   ],
   "exclude": [
     "dist"
