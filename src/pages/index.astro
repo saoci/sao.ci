@@ -8,11 +8,12 @@ import { home, navigation, profile, projects } from '@/config'
 import { getPosts, pinnedFirst } from '@utils/posts'
 import { paths } from '@utils/urls'
 
-const { section } = home
+const { section, shortcuts } = home
+const posts = await getPosts()
 const limit = Math.max(0, home.limit)
 const heading = (section === 'notes' ? '最近' : '精选') + navigation[section].label
 const preview = {
-  notes: section === 'notes' && limit ? pinnedFirst(await getPosts()).slice(0, limit) : [],
+  notes: section === 'notes' && limit ? pinnedFirst(posts).slice(0, limit) : [],
   projects: projects.slice(0, limit),
 }
 ---
@@ -21,10 +22,17 @@ const preview = {
     <div class="intro">
       <h1>你好<span class="comma">，</span>我是 <span class="name">{profile.name}</span><span class="period">。</span></h1>
       <p>{profile.bio.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
-      <div class="shortcuts">
-        <button data-copy={Astro.site?.href} aria-label="复制主页链接" title="复制主页链接"><Icon name="link" /></button>
-        <a href="feed.xml" data-rss aria-label="RSS 订阅" title="RSS 订阅"><Icon name="rss" /></a>
-      </div>
+      {shortcuts.length > 0 && (
+        <div class="shortcuts">
+          {shortcuts.map(item => {
+            const attrs = { 'aria-label': item.label, title: item.label }
+            const icon = 'icon' in item ? <Icon name={item.icon} /> : <img class="icon" src={item.image} alt="" />
+            if ('url' in item) return <a href={paths.resolveLink(item.url, posts)} {...attrs}>{icon}</a>
+            if (item.action === 'copy') return <button data-copy={Astro.site?.href} {...attrs}>{icon}</button>
+            return <a href="feed.xml" data-rss {...attrs}>{icon}</a>
+          })}
+        </div>
+      )}
     </div>
     <Illustration />
   </section>

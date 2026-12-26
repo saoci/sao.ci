@@ -1,4 +1,4 @@
-import type { GiscusConfig, Project, UrlConfig } from './types/config'
+import type { GiscusConfig, HomeConfig, Project, UrlConfig } from './types/config'
 
 export const profile = {
   name: 'saoci',
@@ -53,12 +53,6 @@ export const headerTools = {
   darkMode: true,  // 深浅模式
 }
 
-// 首页介绍下方的内容独立于导航。随笔按置顶和日期排序，项目按配置顺序排列。
-export const home: { section: 'notes' | 'projects'; limit: number } = {
-  section: 'notes', // notes 随笔、projects 项目
-  limit: 6,         // 最多展示几项，设为 0 隐藏整个区域
-}
-
 // 首项是全站默认主题色。颜色使用六位十六进制值。
 export const themeColors = [
   { name: '橘橙', color: '#ff7611' },
@@ -69,24 +63,7 @@ export const themeColors = [
   { name: '草木绿', color: '#73a33b' },
 ]
 
-// 在 https://giscus.app/zh-CN 选择公开仓库和讨论分类，填好下面四项再开启。
-export const comments: GiscusConfig = {
-  enabled: true,          // 是否启用评论。false 可隐藏评论区，仍可在随笔里用 :github= 卡片链接到讨论。
-  repo: 'saoci/saoci-giscus',       // data-repo，例如 用户名/仓库名
-  repoId: 'R_kgDOWiRuaQ',     // data-repo-id
-  category: 'Announcements',   // data-category
-  categoryId: 'DIC_kwDOWiRuac4DOZuj', // data-category-id
-  mapping: 'pathname', // 按网址关联。选 specific 可按固定的文章标识关联
-  strict: true,        // 严格匹配讨论标题
-  reactionsEnabled: true,
-  emitMetadata: false,
-  inputPosition: 'bottom', // top 或 bottom
-  lang: 'zh-CN',
-  followBlogTheme: true, // 跟随博客的主题色和深浅模式。关闭后使用下面两款 Giscus 主题
-  lightTheme: 'light',
-  darkTheme: 'dark',
-  loading: 'click', // click 点击加载、lazy 滚动到评论区附近加载、eager 立即加载
-}
+
 
 // 友链名单单独维护在 src/content/friends/index.ts。
 export const friendLinks = {
@@ -114,7 +91,42 @@ export const friendLinks = {
   },
 }
 
-// 图片项目和文章里的 :github= 卡片可以按任意顺序混排。
+//下面是自定义内容
+
+// 在 https://giscus.app/zh-CN 选择公开仓库和讨论分类，填好下面四项再开启。
+export const comments: GiscusConfig = {
+  enabled: true,          // 是否启用评论。false 可隐藏评论区，仍可在随笔里用 :github= 卡片链接到讨论。
+  repo: 'saoci/saoci-giscus',       // data-repo，例如 用户名/仓库名
+  repoId: 'R_kgDOWiRuaQ',     // data-repo-id
+  category: 'Announcements',   // data-category
+  categoryId: 'DIC_kwDOWiRuac4DOZuj', // data-category-id
+  mapping: 'pathname', // 按网址关联。选 specific 可按固定的文章标识关联
+  strict: true,        // 严格匹配讨论标题
+  reactionsEnabled: true,
+  emitMetadata: false,
+  inputPosition: 'bottom', // top 或 bottom
+  lang: 'zh-CN',
+  followBlogTheme: true, // 跟随博客的主题色和深浅模式。关闭后使用下面两款 Giscus 主题
+  lightTheme: 'light',
+  darkTheme: 'dark',
+  loading: 'click', // click 点击加载、lazy 滚动到评论区附近加载、eager 立即加载
+}
+
+// 首页介绍下方的内容独立于导航。随笔按置顶和日期排序，项目按配置顺序排列。
+export const home: HomeConfig = {
+  section: 'notes', // notes 随笔、projects 项目
+  limit: 6,         // 最多展示几项，设为 0 隐藏列表
+  // 简介下的图标按数组顺序显示，留空 [] 隐藏整行。icon 名称见 src/constants/icon.ts。
+  shortcuts: [
+    { icon: 'link', label: '复制主页链接', action: 'copy' },
+    { icon: 'rss', label: 'RSS 订阅', action: 'rss' },
+    // 普通链接用 url 替代 action，也可以用 public 下的图片替代内置图标。
+    { icon: 'github', label: 'GitHub', url: 'https://github.com/saoci' },
+    // { image: 'assets/icon.svg', label: '关于我', url: 'about.html' },
+  ],
+}
+
+// 项目设置
 export const projects: Project[] = [
   { title: '个人主页', image: 'assets/meadow.webp', url: '/' },
   { title: 'Markdown 排版指南', image: 'assets/desk.webp', url: 'markdown-guide.html' },

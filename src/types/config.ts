@@ -1,4 +1,15 @@
 import type { navigation } from '../config'
+import type { paths } from '../constants/icon'
+
+export interface HomeConfig {
+  section: 'notes' | 'projects'
+  limit: number
+  shortcuts: HomeShortcut[]
+}
+
+type HomeShortcut = { label: string }
+  & ({ icon: keyof typeof paths } | { image: string })
+  & ({ action: 'copy' | 'rss' } | { url: string })
 
 export interface UrlConfig {
   site: string

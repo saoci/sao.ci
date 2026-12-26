@@ -1,0 +1,10 @@
+---
+import { externalLinks, profile } from '@/config'
+---
+© {new Date().getFullYear()} <a href="https://github.com/saoci/sao.ci"
+  target={externalLinks.newTab ? '_blank' : undefined} rel="noopener noreferrer"
+  title="在 GitHub 上查看本站源码">{profile.name}</a>
+
+<style>
+  a:is(:hover, :focus-visible) { color: var(--active); text-decoration: underline; text-underline-offset: .2em; }
+</style>

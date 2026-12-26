@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets'
 import Brand from '@components/misc/Brand.astro'
+import Copyright from '@components/misc/Copyright.astro'
 import Icon from '@components/misc/Icon.astro'
 import ThemeInit from '@components/misc/ThemeInit.astro'
 import traveler from '@/assets/images/traveler.png'
@@ -60,7 +61,7 @@ const allowed = autoRedirect ? await knownLinks() : undefined
       </div>
       <span role="status"></span>
     </main>
-    <footer>© {new Date().getFullYear()} {profile.name}</footer>
+    <footer><Copyright /></footer>
     <script>
       import '@utils/redirect'
     </script>

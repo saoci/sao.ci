@@ -1,4 +1,4 @@
-import { projects, urls } from '@/config'
+import { home, projects, urls } from '@/config'
 import { friendList } from './friend-list'
 import { linkValues } from './outbound-html'
 import { getPosts } from './posts'
@@ -16,6 +16,9 @@ export async function knownLinks() {
   }
   const { items, posts } = friendList('')
   for (const item of [...items, ...posts]) add(item.url)
+  for (const shortcut of home.shortcuts) {
+    if ('url' in shortcut) add(shortcut.url)
+  }
   for (const entry of await getPosts()) {
     for (const href of linkValues(entry.rendered?.html ?? '')) add(href)
   }

@@ -1,4 +1,5 @@
 ---
+import Copyright from '@components/misc/Copyright.astro'
 import Icon from '@components/misc/Icon.astro'
 import Search from '@components/Search.astro'
 import Navbar from '@components/Navbar.astro'
@@ -74,7 +75,7 @@ const schema = {
     <div class="page-progress" aria-hidden="true"></div>
     <Navbar current={current} />
     <main set:html={body} />
-    <footer>© {new Date().getFullYear()} {profile.name}</footer>
+    <footer><Copyright /></footer>
     <Search />
     <dialog id="subscribe" aria-labelledby="subscribe-title">
       <div class="dialog-panel">
