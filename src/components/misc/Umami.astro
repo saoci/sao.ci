@@ -1,0 +1,64 @@
+---
+import { umami } from '@/config'
+
+interface Props { canonical: URL }
+const { canonical } = Astro.props
+---
+<script is:inline data-id={umami.websiteId.trim()} data-tracker={umami.scriptUrl}
+  data-origin={canonical.origin} data-path={canonical.pathname}>
+  (() => {
+    const { id, tracker, origin, path } = document.currentScript.dataset
+    if (location.origin !== origin || location.protocol === 'file:') return
+
+    function start() {
+      // Native navigation loads a new document. Filters and heading links should not count again.
+      const script = document.createElement('script')
+      script.async = true
+      script.src = tracker
+      script.dataset.websiteId = id
+      script.dataset.autoTrack = 'false'
+      script.dataset.excludeSearch = 'true'
+      script.dataset.excludeHash = 'true'
+      script.onload = () => window.umami?.track(props => ({ ...props, url: path }))
+      document.head.append(script)
+      updateCounts().catch(() => {}) // Missing credentials, timeouts and offline visits leave the labels invisible.
+    }
+
+    async function updateCounts() {
+      const footer = document.querySelector('footer [data-site-stats]')
+      const posts = document.querySelectorAll('[data-post-views]')
+      if (!footer && !posts.length) return
+      const response = await fetch('/api/stats', { signal: AbortSignal.timeout(4000) })
+      if (response.status !== 200) return
+      const stats = await response.json()
+      const format = new Intl.NumberFormat('zh-CN')
+      const compact = new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 })
+      const valid = n => Number.isSafeInteger(n) && n >= 0
+      function fill(element, count) {
+        element.value = String(count)
+        element.textContent = format.format(count)
+      }
+      if (footer && valid(stats.pageviews) && valid(stats.visitors)) {
+        const [views, visitors] = footer.querySelectorAll('data')
+        fill(views, stats.pageviews)
+        fill(visitors, stats.visitors)
+        footer.setAttribute('data-ready', '')
+      }
+      for (const post of posts) {
+        const count = stats.posts?.[post.dataset.postViews]
+        if (!valid(count)) continue
+        const value = post.querySelector('data')
+        fill(value, count)
+        if (count >= 100000) value.textContent = compact.format(count)
+        post.title = '浏览量 ' + format.format(count)
+        post.setAttribute('aria-label', post.title)
+        post.setAttribute('data-ready', '')
+      }
+    }
+
+    window.addEventListener('load', () => {
+      if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1500 })
+      else setTimeout(start, 0)
+    }, { once: true })
+  })()
+</script>

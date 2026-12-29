@@ -2,7 +2,9 @@
 import { postThumbnail, type Post } from '@utils/posts'
 import { fromRoot, paths, rootFrom } from '@utils/urls'
 import PostDate from '@components/PostDate.astro'
+import PostViews from '@components/PostViews.astro'
 import Icon from '@components/misc/Icon.astro'
+import { umami } from '@/config'
 
 interface Props {
   posts: Post[]
@@ -10,6 +12,7 @@ interface Props {
 }
 const { posts, thumbnails = false } = Astro.props
 const root = rootFrom(Astro.url)
+const showViews = import.meta.env.PROD && umami.websiteId.trim() && umami.showListViews
 
 const thumbs = thumbnails ? await Promise.all(posts.map(postThumbnail)) : []
 ---
@@ -17,11 +20,14 @@ const thumbs = thumbnails ? await Promise.all(posts.map(postThumbnail)) : []
   {posts.map((post, i) => {
     const { data } = post
     const thumb = thumbs[i]
+    const path = paths.post(post)
     return <li data-category={data.category} data-tags={JSON.stringify(data.tags)}>
-      <a href={root + paths.post(post)}>
+      <a href={root + path}>
         {thumb && <img src={fromRoot(root, thumb.src)} class:list={{ 'body-image': thumb.fromBody }} width="280" height="139" alt="" />}
         <span>{data.draft && <small>草稿</small>}{data.pinned && <small>置顶</small>}{data.title}</span>
-        <PostDate date={data.date} />
+        {showViews && !data.draft ? (
+          <div class="note-meta"><PostViews path={path} /><PostDate date={data.date} /></div>
+        ) : <PostDate date={data.date} />}
         <Icon name="diagonal" />
       </a>
     </li>

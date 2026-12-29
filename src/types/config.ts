@@ -18,6 +18,14 @@ export interface UrlConfig {
   post: string
 }
 
+export interface UmamiConfig {
+  websiteId: string
+  scriptUrl: string
+  showPostViews: boolean
+  showListViews: boolean
+  showSiteStats: boolean
+}
+
 export interface GiscusConfig {
   enabled: boolean
   repo: string

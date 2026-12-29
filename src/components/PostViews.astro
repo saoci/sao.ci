@@ -1,0 +1,8 @@
+---
+import Icon from '@components/misc/Icon.astro'
+
+interface Props { path: string }
+---
+<span class="post-views" data-post-views={'/' + Astro.props.path} role="img">
+  <Icon name="eye" /><data></data>
+</span>

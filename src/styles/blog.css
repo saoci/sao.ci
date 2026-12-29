@@ -30,7 +30,7 @@
 .archive-year h2 { font-size: 21px; color: var(--secondary); font-weight: 700; }
 .archive-year li:nth-child(1 of :not([hidden])) { border: 0; }
 .archive-year .notes a { min-height: 68px; }
-.archive-year .notes span { font-size: 1.15em; }
+.archive-year .notes a > span { font-size: 1.15em; }
 .notes a > span { overflow-wrap: anywhere; }
 .notes time { white-space: nowrap; }
 .post-meta { margin-top: 12px; font-size: 14px; gap: 6px 14px; }
@@ -68,7 +68,7 @@
 .reading img[role="button"] { cursor: zoom-in; }
 @media (max-width: 760px) {
   .filters { gap: 10px; font-size: 14px; }
-  .archive-year .notes span { font-size: 16px; }
+  .archive-year .notes a > span { font-size: 16px; }
   .post-meta { font-size: 13px; gap: 4px 10px; }
   .neighbors { font-size: 15px; }
 }

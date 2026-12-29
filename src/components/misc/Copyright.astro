@@ -1,10 +1,22 @@
 ---
 import { externalLinks, profile } from '@/config'
+
+interface Props { showStats?: boolean }
 ---
 © {new Date().getFullYear()} <a href="https://github.com/saoci/sao.ci"
   target={externalLinks.newTab ? '_blank' : undefined} rel="noopener noreferrer"
   title="在 GitHub 上查看本站源码">{profile.name}</a>
+{Astro.props.showStats && (
+  <p class="site-stats" data-site-stats>
+    <span>总浏览量 <data></data></span>
+    <span title="Umami 可查询时段内的访客数">访客数 <data></data></span>
+  </p>
+)}
 
 <style>
   a:is(:hover, :focus-visible) { color: var(--active); text-decoration: underline; text-underline-offset: .2em; }
+  .site-stats { margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .site-stats:not([data-ready]) { visibility: hidden; }
+  .site-stats span { white-space: nowrap; }
+  .site-stats span + span::before { content: '·'; margin-inline: .6em; }
 </style>

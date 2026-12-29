@@ -1,4 +1,5 @@
 export const paths = {
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   globe: '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2.6 9h18.8M2.6 15h18.8"/>',
   shield: '<path d="M12 2 3 6v5c0 5 4 9 9 11 5-2 9-6 9-11V6Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   shuffle: '<path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.7 5-4m4-5c1.3-2 2.5-3 4-3h3m-3-3 3 3-3 3"/>',

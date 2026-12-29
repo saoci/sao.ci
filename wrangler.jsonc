@@ -3,5 +3,18 @@
   "compatibility_date": "2026-12-26",
   "assets": {
     "directory": "./dist"
+  },
+  "env": {
+    "umami": {
+      "name": "sao-ci",
+      "main": "./worker/index.ts",
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+        "run_worker_first": ["/api/stats"]
+      },
+      "kv_namespaces": [{ "binding": "UMAMI_STATS" }],
+      "triggers": { "crons": ["*/5 * * * *"] }
+    }
   }
 }

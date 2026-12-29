@@ -1,4 +1,4 @@
-import type { GiscusConfig, HomeConfig, Project, UrlConfig } from './types/config'
+import type { GiscusConfig, HomeConfig, Project, UmamiConfig, UrlConfig } from './types/config'
 
 export const profile = {
   name: 'saoci',
@@ -92,6 +92,15 @@ export const friendLinks = {
 }
 
 //下面是自定义内容
+
+// Umami 访问统计。填写站点 ID 即可采集，展示数字还需按 README 配置 Worker 密钥。
+export const umami: UmamiConfig = {
+  websiteId: '', // 跟踪代码中的 data-website-id，留空关闭
+  scriptUrl: 'https://cloud.umami.is/script.js',
+  showPostViews: true, // 文章详情
+  showListViews: true, // 首页和随笔列表
+  showSiteStats: true, // 页脚全站统计
+}
 
 // 在 https://giscus.app/zh-CN 选择公开仓库和讨论分类，填好下面四项再开启。
 export const comments: GiscusConfig = {

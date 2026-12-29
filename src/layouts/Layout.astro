@@ -4,8 +4,9 @@ import Icon from '@components/misc/Icon.astro'
 import Search from '@components/Search.astro'
 import Navbar from '@components/Navbar.astro'
 import ThemeInit from '@components/misc/ThemeInit.astro'
+import Umami from '@components/misc/Umami.astro'
 import { routeExternalLinks } from '@utils/outbound-html'
-import { navigation, profile, themeColors, urls } from '@/config'
+import { navigation, profile, themeColors, umami, urls } from '@/config'
 import { linkPolicy, paths, rootFrom } from '@utils/urls'
 import '@/styles/main.css'
 import '@/styles/blog.css'
@@ -25,6 +26,7 @@ const content = await Astro.slots.render('default')
 const policy = linkPolicy(Astro.url)
 const body = policy ? routeExternalLinks(content, policy) : content
 const canonical = new URL(article?.path ?? paths.page(current), Astro.site)
+const track = import.meta.env.PROD && !!umami.websiteId.trim() && !article?.draft
 const image = new URL(article?.image ?? 'assets/saoci.webp', Astro.site)
 const feed = new URL('feed.xml', Astro.site)
 const schema = {
@@ -75,7 +77,7 @@ const schema = {
     <div class="page-progress" aria-hidden="true"></div>
     <Navbar current={current} />
     <main set:html={body} />
-    <footer><Copyright /></footer>
+    <footer><Copyright showStats={track && umami.showSiteStats} /></footer>
     <Search />
     <dialog id="subscribe" aria-labelledby="subscribe-title">
       <div class="dialog-panel">
@@ -90,5 +92,6 @@ const schema = {
       </div>
     </dialog>
     <div class="toast" role="status"></div>
+    {track && <Umami canonical={canonical} />}
   </body>
 </html>

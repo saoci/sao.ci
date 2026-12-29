@@ -150,15 +150,26 @@ nav a[aria-current]::after, .name::after {
   margin-right: 8px;
 }
 .notes img.body-image { object-fit: contain; }
-.notes span { font-size: 21px; font-weight: 600; letter-spacing: .025em; }
+.notes a > span { font-size: 21px; font-weight: 600; letter-spacing: .025em; }
 time {
   color: var(--secondary);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: .02em;
 }
-.notes time { margin-left: auto; }
+.notes a > time, .note-meta { margin-left: auto; }
 .notes .icon { font-size: 20px; color: var(--secondary); }
+.note-meta, .post-views { display: inline-flex; align-items: center; flex: none; gap: 18px; }
+.post-views {
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  gap: .35em;
+  min-width: 8.5ch;
+}
+.post-views:not([data-ready]) { visibility: hidden; }
+.note-meta .post-views { font-size: 15px; justify-content: flex-end; }
+.post-views .icon.icon-eye { font-size: 1.12em; }
 
 /* Archive and essays */
 .inner { margin: clamp(50px, 6vw, 90px) 0; }
@@ -245,7 +256,7 @@ dialog::backdrop { background: rgb(16 13 10 / 54%); }
   .brand { width: 110px; }
   .intro p { margin-top: 18px; }
   .shortcuts { margin-top: 14px; font-size: 26px; }
-  .notes span { font-size: 18px; }
+  .notes a > span { font-size: 18px; }
   h2 { font-size: 24px; }
 }
 @media (max-width: 760px) {
@@ -275,16 +286,30 @@ dialog::backdrop { background: rgb(16 13 10 / 54%); }
   .section-heading { margin-bottom: 6px; }
   .more { font-size: 14px; gap: 4px; }
   .notes a { gap: 10px; min-height: 70px; }
-  .notes span { font-size: 16px; letter-spacing: 0; }
+  .notes a > span { font-size: 16px; letter-spacing: 0; }
   .notes .icon { font-size: 17px; }
   time { font-size: 13px; }
-  .recent .notes a:has(img) {
+  .notes a:has(.note-meta), .recent .notes a:has(img) {
     display: grid;
-    grid-template-columns: 24% 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 1px;
     column-gap: 14px;
     padding-block: 13px;
   }
+  .recent .notes a:has(img) { grid-template-columns: 24% minmax(0, 1fr) auto; }
+  .notes a:has(.note-meta) > span { align-self: end; }
+  .note-meta {
+    grid-column: 1;
+    align-self: start;
+    flex-direction: row-reverse;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 12px;
+    margin-left: 0;
+  }
+  .note-meta .post-views { font-size: 13px; justify-content: flex-start; }
+  .notes a:has(.note-meta) > .icon { grid-column: -2; grid-row: 1 / 3; }
+  .recent .notes img ~ .note-meta { grid-column: 2; }
   .notes img {
     grid-row: 1 / 3;
     width: 100%;
@@ -313,7 +338,9 @@ dialog::backdrop { background: rgb(16 13 10 / 54%); }
 }
 @media (max-width: 370px) {
   .intro p { font-size: 13px; }
-  .notes span { font-size: 14px; }
+  .notes a > span { font-size: 14px; }
   .recent .notes a:has(img) { column-gap: 10px; }
-  .inner .notes .icon { display: none; }
+  .inner .notes a > .icon { display: none; }
+  .post-meta:has(.post-views) { font-size: 12px; column-gap: 7px; }
+  .post-meta:has(.post-views) time { font-size: inherit; }
 }

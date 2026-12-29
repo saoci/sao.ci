@@ -21,6 +21,7 @@
   },
   "include": [
     "src/**/*",
+    "worker/**/*",
     "astro.config.ts"
   ],
   "exclude": [

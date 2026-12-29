@@ -3,11 +3,12 @@ import Layout from '@layouts/Layout.astro'
 import Viewer from '@components/misc/Viewer.astro'
 import Icon from '@components/misc/Icon.astro'
 import PostDate from '@components/PostDate.astro'
+import PostViews from '@components/PostViews.astro'
 import { getPosts, description, coverUrl, articleContent, type Post } from '@utils/posts'
 import { paths, rootFrom } from '@utils/urls'
 import { readingStats } from '@utils/text'
 import Comments from '@components/misc/Comments.astro'
-import { comments } from '@/config'
+import { comments, umami } from '@/config'
 import { giscusAttributes } from '@utils/giscus'
 import '@/styles/markdown.css'
 
@@ -32,8 +33,10 @@ const archive = root + paths.page('notes')
 const { html, headings } = await articleContent(post, root)
 const toc = headings.filter(h => h.slug !== 'footnote-label' && (h.depth === 2 || h.depth === 3))
 const { count, minutes } = readingStats(post.rendered?.html ?? '')
+const path = paths.post(post)
+const showViews = import.meta.env.PROD && umami.websiteId.trim() && umami.showPostViews && !draft
 ---
-<Layout current="notes" article={{ path: paths.post(post), title, description: description(post), image, date, updated, tags, draft }}>
+<Layout current="notes" article={{ path, title, description: description(post), image, date, updated, tags, draft }}>
   <article class="inner reading">
     <a class="more back" href={archive}><Icon name="arrow" /> 全部随笔</a>
     <h1>{title}</h1>
@@ -42,6 +45,7 @@ const { count, minutes } = readingStats(post.rendered?.html ?? '')
       <PostDate date={date} />
       {updated && <span>更新于 <PostDate date={updated} /></span>}
       <span>{count} 字</span><span>约 {minutes} 分钟</span>
+      {showViews && <PostViews path={path} />}
       {category && <a href={`${archive}?category=${encodeURIComponent(category)}`}>{category}</a>}
     </div>
     {image && <img src={root + image} alt={coverAlt ?? title} width="1024" height="508" />}

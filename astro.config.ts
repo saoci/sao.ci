@@ -3,7 +3,7 @@ import { satteri } from '@astrojs/markdown-satteri'
 import { githubCards } from './src/plugins/github-card'
 import { codeOptions, markdownExtras } from './src/plugins/markdown'
 import { footnotes } from './src/i18n/languages/zh_CN'
-import { urls } from './src/config'
+import { umami, urls } from './src/config'
 import { paths } from './src/utils/urls'
 
 
@@ -23,6 +23,9 @@ export default defineConfig({
         }
         if (paths.redirect) {
           injectRoute({ pattern: '/' + paths.redirect.path, entrypoint: './src/pages/_go.astro' })
+        }
+        if (umami.websiteId.trim()) {
+          injectRoute({ pattern: '/assets/umami-posts.json', entrypoint: './src/pages/_umami-posts.json.ts' })
         }
       },
     },

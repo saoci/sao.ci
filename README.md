@@ -60,7 +60,30 @@ pnpm new-post river-walk "沿河走到天黑"
 | [文章网址与 RSS](src/content/posts/permalinks/index.md) | `urls.post` 定义路径模板，`urls.format` 控制网址后缀。 |
 | [外链确认](src/content/posts/external-links/index.md) | `externalLinks` 默认要求手动确认，可设置倒计时和免确认域名。 |
 | [评论与留言](src/content/posts/giscus/index.md) | 在 `comments` 中填写自己的 Giscus 仓库和讨论分类，或将 `comments.enabled` 设为 `false`。 |
+| [访问统计](#umami-访问统计) | `umami.websiteId` 留空关闭，填写后启用。可分别控制文章、列表和页脚的统计数字。 |
 | [友链与动态](src/content/posts/friend-links/index.md) | `friendLinks` 控制申请和动态展示。编辑[友链名单](src/content/friends/index.ts)后运行 `pnpm friends:sync` 刷新订阅。 |
+
+## Umami 访问统计
+
+在 [src/config.ts](src/config.ts) 里把 Umami 跟踪代码的 `data-website-id` 填入 `umami.websiteId`，确认 `urls.site` 是正式站点地址。默认使用 Umami Cloud。重新构建发布后，统计脚本会在页面加载完成、浏览器空闲时启动。开发环境、其他域名的预览、离线文件、草稿和外链确认页不会上报。读者在脚本启动前离开时，这次访问可能漏记。
+
+### 在页面上显示数字
+
+`showPostViews` 控制文章详情，`showListViews` 控制首页和随笔列表，`showSiteStats` 控制页脚。只需要在 Umami 后台查看时，把三项都设为 `false`，继续发布静态 `dist/` 即可。
+
+要在页面上显示数字，使用 [wrangler.jsonc](wrangler.jsonc) 的 `umami` 环境。它与默认配置使用同一个 Worker 名称 `sao-ci`，静态页面仍由 Cloudflare 直接提供。首次配置时在 Umami Cloud 的 [API keys](https://docs.umami.is/docs/cloud/api-key) 创建密钥。按以下顺序发布站点并在终端提示时输入密钥，勿把密钥写入前端配置或仓库。
+
+```sh
+pnpm build
+npx wrangler@4 deploy --env umami
+npx wrangler@4 secret put UMAMI_API_KEY --env umami
+```
+
+后续发布沿用 `--env umami`，无需重复设置密钥。Wrangler 会自动绑定 `UMAMI_STATS` KV，已有命名空间也可以在配置中指定其 `id`。自建 Umami v3 时，另把 `scriptUrl` 改成跟踪脚本地址，在 `env.umami.vars` 配置 `UMAMI_API_URL` 为实例的 HTTPS API 根地址（含 `/api`）。
+
+Worker 每 5 分钟更新一次。首次刷新成功后，打开本站 `/api/stats` 可以看到全站汇总和公开文章的浏览量。未设置密钥或尚无快照时接口返回 204，页面隐藏数字。后续刷新失败会保留上次结果。每页最多查询一次，浏览器缓存 60 秒。
+
+全站与文章浏览量按 UTC 日期归档到 KV，首次同步只能从 Umami 仍保留的数据开始累计。访客数取自 Umami 当前可查询的整个时段，不逐日相加。更换网址后缀会合并计数，改动文章路径会按新路径计数。清空 `websiteId` 重新构建并发布即可关闭统计。
 
 ## 构建与发布
 
